@@ -449,8 +449,10 @@ const KINDS=['All','Virus','Bacterium','Fungus','Insect','Regulated pest'];let k
 $('kinds').innerHTML=KINDS.map(k=>`<input type="radio" name="kind" id="k-${k.replace(/\W/g,'')}" value="${k}" ${k==='All'?'checked':''}><label for="k-${k.replace(/\W/g,'')}">${k}</label>`).join('');
 $('kinds').addEventListener('change',e=>{kind=e.target.value;drawIndex()});
 $('search').addEventListener('input',drawIndex);
+// credits for photos that come from outside collections (library.js "src")
+const SRC=Object.assign(Object.create(null),{'ucce-napa':{cap:'Lab-tested vine, Napa or North Coast',credit:'Lab-tested vine photos: <a href="https://doi.org/10.1094/PDIS-09-24-2048-RE">MacDonald et al. 2025</a>, UC Cooperative Extension Napa County, via <a href="https://huggingface.co/datasets/Project-AgML/vine_virus_photo_dataset">AgML</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, resized.'}});
 function gal(id){const L=library.filter(x=>x.pest===id);if(!L.length)return '';
-  return `<b>Photos (${L.length})</b><div class="gal">${L.map(x=>`<figure><a href="photos/${esc(x.file)}"><img loading="lazy" src="photos/${esc(x.file)}" alt="${esc(byId[id].name)}"></a><figcaption>Verified report, ${esc(mon(x.date||''))}${isOwner?`<br><button class="link" style="margin:0" type="button" data-rmlib="${esc(x.id)}">Remove</button>`:''}</figcaption></figure>`).join('')}</div>`}
+  return `<b>Photos (${L.length})</b><div class="gal">${L.map(x=>`<figure><a href="photos/${esc(x.file)}"><img loading="lazy" src="photos/${esc(x.file)}" alt="${esc(byId[id].name)}"></a><figcaption>${SRC[x.src]?.cap||`Verified report, ${esc(mon(x.date||''))}`}${isOwner?`<br><button class="link" style="margin:0" type="button" data-rmlib="${esc(x.id)}">Remove</button>`:''}</figcaption></figure>`).join('')}</div>${[...new Set(L.map(x=>x.src).filter(k=>k in SRC))].map(k=>`<p class="small">${SRC[k].credit}</p>`).join('')}`}
 function drawIndex(){
   const q=$('search').value.trim().toLowerCase();
   $('pests').innerHTML=PESTS.filter(p=>(kind==='All'||p.kind.startsWith(kind))&&(!q||(p.name+' '+p.what+' '+p.look.join(' ')+' '+p.alike).toLowerCase().includes(q))).map(p=>
@@ -524,9 +526,9 @@ $('rdate').value=today();
 const newId=()=>(crypto.randomUUID?crypto.randomUUID():Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2)).replace(/-/g,'').slice(0,16);
 const IDRX=/^[a-z0-9]{6,40}$/,CELLRX=/^\d{1,4}_\d{1,4}$/,FILERX=/^[a-z0-9]{6,40}\.jpg$/;
 const okFind=x=>x&&typeof x==='object'&&IDRX.test(x.id)&&CELLRX.test(String(x.cell))&&/^\d{4}-\d{2}$/.test(String(x.date))&&(x.pest in byId||x.pest==='unknown')&&String(x.status) in RANK&&(!byId[x.pest]?.reg||x.status==='confirmed');
-const okLib=x=>x&&typeof x==='object'&&IDRX.test(x.id)&&FILERX.test(String(x.file))&&x.pest in byId&&!byId[x.pest].reg&&/^\d{4}-\d{2}$/.test(String(x.date));
-const clean=(arr,ok,keys)=>(Array.isArray(arr)?arr:[]).filter(ok).map(x=>Object.fromEntries(keys.map(k=>[k,String(x[k])])));
-const FK=['id','pest','cell','date','status'],LK=['id','pest','file','date'];
+const okLib=x=>x&&typeof x==='object'&&IDRX.test(x.id)&&FILERX.test(String(x.file))&&x.pest in byId&&!byId[x.pest].reg&&(x.src in SRC||/^\d{4}-\d{2}$/.test(String(x.date)));
+const clean=(arr,ok,keys)=>(Array.isArray(arr)?arr:[]).filter(ok).map(x=>Object.fromEntries(keys.filter(k=>x[k]!=null).map(k=>[k,String(x[k])])));
+const FK=['id','pest','cell','date','status'],LK=['id','pest','file','date','src'];
 let FINDS=clean(window.FINDS,okFind,FK),LIB=clean(window.LIBRARY,okLib,LK);
 const loadedFinds=JSON.stringify(FINDS),loadedLib=JSON.stringify(LIB);
 

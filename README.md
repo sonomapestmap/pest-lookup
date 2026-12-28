@@ -10,7 +10,7 @@ Anyone can use it in a phone or computer browser. No Claude account is needed.
 | `index.html` | The public tool: identify questions, pest index, finds map, photo library |
 | `admin.html` | Your editing page for adding finds, changing status and adding library photos. It isn't linked anywhere public, holds no passwords and can't change the live site by itself. |
 | `data/finds.js` | The finds shown on the map. admin.html writes this file. |
-| `data/library.js` | The list of reference-library photos. admin.html writes this file. |
+| `data/library.js` | The list of reference-library photos. admin.html writes this file. Photos with `"src": "ucce-napa"` come from the UCCE Napa virus photo dataset (CC BY 4.0) and must keep their credit line. |
 | `photos/` | Library photos, with location data already removed by admin.html |
 | `fonts/` | Fonts, kept local so the page loads nothing from other sites |
 
