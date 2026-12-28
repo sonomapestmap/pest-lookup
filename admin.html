@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pest lookup admin</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="A phone-friendly vineyard pest and disease lookup for North Coast winegrape growers, with a pest index and a shared map of finds by square mile.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Ccircle cx=%2216%22 cy=%2216%22 r=%2215%22 fill=%22%23F2B01E%22/%3E%3Ccircle cx=%2216%22 cy=%2216%22 r=%226%22 fill=%22%232A2620%22/%3E%3C/svg%3E">
+<style>
+@font-face{font-family:"Libre Baskerville";font-weight:400;font-display:swap;src:url(fonts/libre-baskerville-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Libre Baskerville";font-weight:700;font-display:swap;src:url(fonts/libre-baskerville-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:"Source Sans 3";font-weight:400;font-display:swap;src:url(fonts/source-sans-3-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Source Sans 3";font-weight:600;font-display:swap;src:url(fonts/source-sans-3-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"Source Sans 3";font-weight:700;font-display:swap;src:url(fonts/source-sans-3-latin-700-normal.woff2) format("woff2")}
+:root{color-scheme:light dark;--bg:light-dark(#FFFBF0,#1A1714);--ink:light-dark(#1D1A16,#F3EBD9);--soft:light-dark(#6E6556,#B8AD99);--card:light-dark(#F6EEDB,#25211C);--line:light-dark(#E2D5B8,#3A342C);--amber:#F2B01E;--amberSoft:light-dark(#FBE7B0,#4A3A12);--char:#2A2620;--red:#B5322A;--redSoft:light-dark(#F6DCD8,#3E1D1A);--land:light-dark(#EFE6CF,#2B2620)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Libre Baskerville",Georgia,serif;line-height:1.15;margin:0}
+a{color:inherit;text-decoration-color:var(--amber);text-decoration-thickness:2px;text-underline-offset:3px}
+button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.wrap{max-width:1100px;margin:0 auto;padding:0 16px}
+.small{font-size:14px;color:var(--soft)}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--char);color:#F6EEDB;padding:22px 0 0}
+header h1{font-size:clamp(26px,5vw,40px);color:#F6EEDB}
+header p{margin:8px 0 16px;color:#D9CDB4;max-width:60ch}
+.badge{display:inline-block;background:var(--amber);color:#1D1A16;font-weight:700;font-size:13px;padding:2px 10px;border-radius:99px;margin-bottom:10px}
+nav{display:flex;gap:4px;overflow-x:auto}
+nav a{flex:none;text-decoration:none;padding:12px 18px;font-weight:600;color:#D9CDB4;border-radius:8px 8px 0 0}
+nav a[aria-current=page]{background:var(--bg);color:var(--ink)}
+</style>
+<header>
+  <div class="wrap">
+    <span class="badge">Coalition admin</span>
+    <h1>North Coast vineyard pest lookup</h1>
+    <p>Photograph what you're seeing, answer a few field questions, and get likely matches, how to confirm them, and where to go next.</p>
+    <nav aria-label="Sections">
+      <a href="#identify" id="tab-identify">Identify</a>
+      <a href="#index" id="tab-index">Pest index</a>
+      <a href="#map" id="tab-map">Finds map</a>
+      <a href="https://sonomacountypcd.org/" id="tab-home">Coalition home</a>
+    </nav>
+  </div>
+</header>
+
+<style>
+main{padding:24px 0 60px}
+section[hidden]{display:none}
+.step{display:grid;grid-template-columns:40px minmax(0,1fr);gap:14px;margin-bottom:26px}
+.num{width:36px;height:36px;border-radius:50%;background:var(--amber);color:#1D1A16;display:grid;place-items:center;font-weight:700}
+.step h2{font-size:21px;margin:4px 0 10px}
+.photo{display:flex;gap:16px;flex-wrap:wrap;align-items:center}
+.photo label.btn{display:inline-flex}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:10px 20px;border-radius:10px;border:2px solid var(--ink);background:transparent;font-weight:700}
+.btn.primary{background:var(--amber);border-color:var(--amber);color:#1D1A16}
+.btn.dark{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn:disabled{opacity:.5;cursor:default}
+#preview{max-width:220px;max-height:220px;border-radius:10px;display:none;border:1px solid var(--line)}
+fieldset{border:0;padding:0;margin:0 0 16px}
+legend{font-weight:700;margin-bottom:8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips input{position:absolute;opacity:0;width:1px;height:1px}
+.chips label{min-height:44px;display:inline-flex;align-items:center;padding:8px 14px;border:1.5px solid var(--line);border-radius:99px;background:var(--card);cursor:pointer;font-size:16px}
+.chips input:checked+label{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chips input:focus-visible+label{outline:3px solid var(--amber);outline-offset:2px}
+textarea{width:100%;min-height:70px;padding:10px;border-radius:10px;border:1.5px solid var(--line);background:var(--card)}
+</style>
+<main class="wrap">
+<section id="identify">
+  <div class="step" id="photoStep" ><div class="num">1</div><div>
+    <h2>Take or choose a photo</h2>
+    <div class="photo">
+      <label class="btn primary" for="photo">Take photo</label>
+      <input type="file" id="photo" accept="image/*" capture="environment" hidden>
+      <label class="btn" for="photo2">Choose from library</label>
+      <input type="file" id="photo2" accept="image/*" hidden>
+      <img id="preview" alt="Your photo">
+    </div>
+    <p class="small" style="margin:0 0 8px"><b>Suggestions, not a diagnosis.</b> Viruses and Pierce's disease need a lab test to confirm, and regulated pests go straight to the Ag Commissioner.</p>
+    <p class="small" id="photoNote">Get close and in focus: a leaf top and underside, a cluster, or the insect itself. You can also skip the photo and answer the questions.</p>
+  </div></div>
+
+  <p class="small" style="margin:0 0 18px" hidden><b>Suggestions, not a diagnosis.</b> Viruses and Pierce's disease need a lab test to confirm, and regulated pests go straight to the Ag Commissioner. You can add your photos on the report form at the end.</p>
+  <div class="step"><div class="num">2</div><div>
+    <h2>Answer what you can</h2>
+    <form id="q" onsubmit="return false">
+      <fieldset><legend>What's in the photo?</legend><div class="chips" data-name="part"></div></fieldset>
+      <fieldset><legend>Variety color</legend><div class="chips" data-name="color"></div></fieldset>
+      <fieldset><legend>Pattern in the block</legend><div class="chips" data-name="pattern"></div></fieldset>
+      <fieldset><legend>Time of year</legend><div class="chips" data-name="season"></div></fieldset>
+      <fieldset><legend>What do you see? Pick any</legend><div class="chips" data-name="signs" data-multi="1"></div></fieldset>
+          </form>
+  </div></div>
+
+  <div class="step"><div class="num">3</div><div>
+    <h2>Find likely matches</h2>
+    <button class="btn primary" id="go" type="button">Find likely matches</button>
+    <p class="small" id="status" role="status"></p>
+    <div id="results"></div>
+  </div></div>
+</section>
+
+<style>
+.alert{background:var(--redSoft);border-left:6px solid var(--red);padding:14px 16px;border-radius:8px;margin:14px 0}
+.alert b{color:var(--red)}
+.summary{background:var(--card);border-radius:12px;padding:14px 16px;margin:12px 0}
+.cand{border:1.5px solid var(--line);border-radius:14px;padding:16px;margin:12px 0;background:var(--bg)}
+.cand.picked{border-color:var(--amber);box-shadow:0 0 0 3px var(--amber)}
+.cand h3{font-size:19px;display:flex;gap:10px;flex-wrap:wrap;align-items:baseline}
+.lk{font-family:"Source Sans 3",sans-serif;font-size:13px;font-weight:700;padding:2px 10px;border-radius:99px;background:var(--card)}
+.lk.likely{background:var(--amber);color:#1D1A16}
+.cand ul{margin:8px 0;padding-left:20px}
+.cand .row{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+.next{background:var(--amberSoft);border-radius:14px;padding:18px;margin-top:16px}
+.next h3{font-size:20px;margin-bottom:8px}
+.next ol{padding-left:20px;margin:8px 0 14px}
+</style>
+
+<section id="index" hidden>
+  <style>
+  .ihead{display:flex;flex-wrap:wrap;gap:12px;align-items:end;justify-content:space-between;margin-bottom:16px}
+  .ihead h2{font-size:28px}
+  #search{min-height:46px;padding:8px 14px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);width:min(320px,100%)}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:14px}
+  .pest{background:var(--card);border-radius:14px;padding:16px;border-top:6px solid var(--line)}
+  .pest.reg{border-top-color:var(--red)}
+  .pest .kind{font-size:13px;font-weight:700;color:var(--soft)}
+  .pest.reg .kind{color:var(--red)}
+  .pest h3{font-size:19px;margin:4px 0 6px}
+  .pest ul{padding-left:20px;margin:6px 0}
+  .pest p{margin:6px 0}
+  .gal{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;margin:8px 0;padding-bottom:4px}
+  .gal figure{margin:0;flex:none;width:120px;scroll-snap-align:start}
+  .gal img{width:120px;height:120px;object-fit:cover;border-radius:8px;display:block;background:var(--line)}
+  .gal figcaption{font-size:13px;color:var(--soft);margin-top:2px}
+  </style>
+  <div class="ihead"><div><h2>Pests and diseases of concern</h2><p class="small" style="margin:6px 0 0">North Coast winegrapes. Red-topped cards are regulated pests: report those right away. Photo links go to UC IPM's grape identification pages.</p></div>
+    <input id="search" type="search" placeholder="Search, e.g. mealybug" aria-label="Search the pest index"></div>
+  <div class="chips" id="kinds" style="margin-bottom:16px"></div>
+  <p class="small" id="libNote" style="margin:-6px 0 14px">Photos come from reports verified by a lab, an expert or the Ag Commissioner. Location data is removed and no grower or place is named.</p>
+  <div class="grid" id="pests"></div>
+</section>
+
+<section id="map" hidden>
+  <style>
+  .mhead h2{font-size:28px}
+  .mapgrid{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:18px;margin-top:14px}
+  @media(max-width:860px){.mapgrid{grid-template-columns:minmax(0,1fr)}}
+  .mapbox{position:relative;border-radius:14px;overflow:hidden;border:1.5px solid var(--line);background:light-dark(#DCE8EE,#182228);touch-action:none;height:min(70vh,560px)}
+  #svg{width:100%;height:100%;display:block;cursor:grab;user-select:none;-webkit-user-select:none}
+  .zoom{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;gap:6px}
+  .zoom button{width:44px;height:44px;border-radius:10px;border:0;background:var(--bg);font-size:22px;font-weight:700;box-shadow:0 1px 4px #0004}
+  .hint{position:absolute;left:10px;bottom:10px;right:64px;background:var(--bg);padding:8px 12px;border-radius:10px;font-size:14px;box-shadow:0 1px 4px #0004}
+  .panel{background:var(--card);border-radius:14px;padding:16px}
+  .panel h3{font-size:19px;margin-bottom:10px}
+  .panel select{width:100%;min-height:46px;padding:8px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);margin-bottom:10px}
+  .key{display:flex;align-items:center;gap:10px;font-size:15px;margin:6px 0}
+  .sw{width:28px;height:20px;border-radius:3px;flex:none}
+  #cellInfo{margin-top:12px}
+  #mine{padding-left:18px;margin:6px 0}
+  #mine li{margin:4px 0}
+  .link{background:none;border:0;padding:0;text-decoration:underline;color:var(--soft);font-size:14px;min-height:0;margin-left:8px}
+  #pestKey{display:grid;grid-template-columns:1fr 1fr;gap:2px 10px;margin-top:10px}
+  #pestKey .key{font-size:14px;margin:3px 0}
+  #pestKey .sw{width:18px;height:14px}
+  .pbox{border-top:1px solid var(--line);margin-top:12px;padding-top:12px}
+  .pbox h4{margin:0 0 4px;font-size:16px}
+  .pbox label{display:block;font-weight:600;font-size:15px;margin:10px 0 4px}
+  .pbox input:not([type=file]){width:100%;min-height:44px;padding:8px 10px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg)}
+  .rv{background:var(--bg);border-radius:10px;padding:12px;margin:10px 0;font-size:15px}
+  .rv .txt{white-space:pre-wrap;max-height:160px;overflow:auto;background:var(--card);padding:8px;border-radius:8px;margin:6px 0;font-size:14px}
+  .rv .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+  .rv .btn{min-height:44px;padding:6px 12px;font-size:15px}
+  </style>
+  <div class="mhead"><h2>Reported finds, by square mile</h2>
+  <p class="small" style="margin:6px 0 0">Reports show as one-square-mile cells, never exact spots. Suspected finds older than two years drop off the map; verified and confirmed finds stay. Regulated pests are never shown here: they go to the Ag Commissioner.</p></div>
+  <div class="mapgrid">
+    <div class="mapbox" id="mapbox">
+      <svg id="svg" role="img" aria-label="Map of Sonoma, Napa and neighboring counties with reported finds"></svg>
+      <div class="zoom"><button id="zin" type="button" aria-label="Zoom in">+</button><button id="zout" type="button" aria-label="Zoom out">−</button></div>
+      <div class="hint" id="hint">Drag to move, use + and − to zoom. Tap a shaded cell to see what was reported.</div>
+    </div>
+    <div>
+      <div class="panel" id="pubPanel">
+        <h3>Found something?</h3>
+        <p class="small" style="margin:0 0 12px">Send it to the coalition with a photo. Each report is reviewed before it goes on this map, by square mile only.</p>
+        <a class="btn dark" href="https://sonomacountypcd.org/report-a-find/" style="width:100%;text-decoration:none">Report a find</a>
+      </div>
+      <div class="panel" id="ownPanel" hidden>
+        <h3>Enter a find</h3>
+        <div class="pbox" style="border:0;margin:0;padding:0">
+          <label for="rpest">Pest or disease</label>
+          <select id="rpest"></select>
+          <label for="rstat">Status</label>
+          <select id="rstat"><option value="suspected">Suspected</option><option value="verified">Verified by lab or expert</option><option value="confirmed">Confirmed by the Ag Commissioner</option></select>
+          <label for="rdate">Month seen</label>
+          <input type="month" id="rdate">
+          <label for="rphoto">Photo (optional)</label>
+          <input type="file" id="rphoto" accept="image/*">
+          <div style="margin-top:10px;display:flex;gap:10px;align-items:flex-start"><input type="checkbox" id="rlib" style="width:22px;height:22px;margin-top:2px;flex:none"><label for="rlib" style="font-size:15px;margin:0;font-weight:400">Add the photo to the reference library (only with the grower's OK)</label></div>
+        </div>
+        <button class="btn dark" id="place" type="button" style="width:100%;margin-top:12px">Pick the square mile on the map</button>
+        <p class="small" id="rstatus" role="status" style="margin:10px 0 0"></p>
+        <button class="btn primary" id="save" type="button" style="width:100%;margin-top:10px" hidden>Save find</button>
+      </div>
+      <div class="panel" style="margin-top:14px">
+        <h3>Show</h3>
+        <select id="filter" aria-label="Filter finds by pest"></select>
+        <div class="key"><span class="sw" style="border:2.5px dashed var(--ink);background:#8884"></span>Suspected: reported, not yet tested</div>
+        <div class="key"><span class="sw" style="border:2px solid var(--ink);background:#888"></span>Verified: lab or expert result</div>
+        <div class="key"><span class="sw" style="border:5px double var(--ink);background:#888"></span>Confirmed by the Ag Commissioner</div>
+        <div class="key"><span class="sw" style="background:linear-gradient(90deg,#7B3FA066,#7B3FA0)"></span>Darker: more verified or confirmed finds there</div>
+        <div id="pestKey"></div>
+        <div id="cellInfo" class="small"></div>
+      </div>
+      <div class="panel" id="pubBox" style="margin-top:14px" hidden>
+        <h3>Publish changes</h3>
+        <p class="small" id="dirty" style="margin:0 0 10px">No changes yet.</p>
+        <button class="btn primary" id="dlFinds" type="button" style="width:100%">Download finds.js</button>
+        <button class="btn" id="dlLib" type="button" style="width:100%;margin-top:8px">Download library.js</button>
+        <p class="small" style="margin:10px 0 0">Upload both files to the <b>data</b> folder of the site, and any new photos to the <b>photos</b> folder. The public map updates a few minutes later.</p>
+        <p class="small" id="draftNote" style="margin:8px 0 0" hidden></p>
+      </div>
+      <div class="panel" id="ownList" style="margin-top:14px" hidden>
+        <h3>Finds on the map</h3>
+        <p class="small" style="margin:0">Change a status or remove a find, then download finds.js.</p>
+        <ul id="mine" class="small"><li>None yet.</li></ul>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<style>
+footer{border-top:1px solid var(--line);padding:20px 0 40px;font-size:14px;color:var(--soft)}
+</style>
+<footer><div class="wrap">Matches are suggestions, not a diagnosis. Viruses and Pierce's disease need a lab test to confirm. Treatment guidance comes from <a href="https://ipm.ucanr.edu/agriculture/grape/">UC IPM's grape guidelines</a>. Sonoma County Wine Grape Pest &amp; Disease Control District Coalition.</div></footer>
+
+<script src="data/finds.js"></script>
+<script src="data/library.js"></script>
+<script>
+{
+const ADMIN=true;let library=[],liveIds=new Set(),isOwner=ADMIN;
+const mon=s=>{const[y,mo]=String(s).split('-');return new Date(+y,+mo-1,1).toLocaleDateString(undefined,{month:'short',year:'numeric'})};
+const UC='https://ipm.ucanr.edu/agriculture/grape/';
+const REPORT='https://cdfa.ca.gov/plant/reportapest/';
+const FORM='https://sonomacountypcd.org/report-a-find/';
+const PESTS=[
+{id:'red-blotch',name:'Grapevine red blotch',kind:'Virus',what:'Virus spread by the three-cornered alfalfa hopper and by infected nursery stock.',
+ look:['Red varieties: red blotches on the leaf blade from late summer; main veins can turn red too','White varieties: irregular yellow patches','Leaves seldom roll down hard (unlike leafroll)','Fruit ripens unevenly: lower sugar, higher acid'],
+ alike:'Leafroll, potassium deficiency, trunk girdling, gopher damage',confirm:'Lab test (PCR) of leaf or petiole tissue from symptom vines.',link:UC+'virus-diseases/',signs:['redleaf','yellowleaf'],part:['leaves','vine']},
+{id:'leafroll',name:'Grapevine leafroll',kind:'Virus',what:'Virus spread mainly by mealybugs and infected planting stock.',
+ look:['Red varieties: red to purple between the main veins while the veins stay green','Leaf margins roll downward','Starts on the lower, older leaves in late summer and moves up the shoot','Often in patches that spread where mealybugs are'],
+ alike:'Red blotch, girdling, potassium deficiency',confirm:'Lab test (ELISA or PCR); check the same vines for mealybugs.',link:UC+'virus-diseases/',signs:['redleaf','roll','mealy'],part:['leaves','vine']},
+{id:'fanleaf',name:'Grapevine fanleaf',kind:'Virus',what:'Virus spread by the dagger nematode in soil and by infected stock.',
+ look:['Misshapen, lopsided leaves with a wide-open stem notch, like a fan','Yellow mosaic or yellow bands along the veins','Short internodes, double nodes, zigzag shoots','Poor fruit set with shot berries'],
+ alike:'Herbicide drift, boron deficiency, cold injury',confirm:'Lab test of leaf tissue plus a soil sample for dagger nematode.',link:UC+'virus-diseases/',signs:['fan','yellowleaf'],part:['leaves','vine']},
+{id:'pierces',name:"Pierce's disease",kind:'Bacterium',what:'Xylella fastidiosa, spread by sharpshooters from riparian and weedy habitat.',
+ look:['Scorched leaf edges, often in rings, with yellow or red at the border','Leaves fall but the stems stay on the cane ("matchsticks")','Green islands of unripened bark on brown canes','Worst on vines closest to creeks and riparian edges'],
+ alike:'Water stress, salt or boron injury, Eutypa, sunburn',confirm:'Lab test (ELISA, PCR or culture) of symptom petioles; put out yellow sticky cards for sharpshooters.',link:UC+'pierces-disease/',signs:['scorch','matchstick'],part:['leaves','canes','vine']},
+{id:'downy',name:'Downy mildew',kind:'Fungus-like',what:'Water mold that needs rain or wet leaves plus warm nights.',
+ look:['Yellow, oily-looking spots on the top of the leaf','White downy growth under those spots after a humid night','Young clusters brown and shrivel','Shows up after spring or early summer rain'],
+ alike:'Powdery mildew, sunburn, spray injury',confirm:'Seal a spotted leaf in a moist bag overnight: white growth underneath points to downy. UCCE can confirm.',link:UC+'downy-mildew/',signs:['oily','powder'],part:['leaves','clusters']},
+{id:'powdery',name:'Powdery mildew',kind:'Fungus',what:'The most common vineyard disease on the North Coast.',
+ look:['White to gray powdery coating on leaves, green shoots or clusters','Berries scarred with a net pattern, or split','Reddish-brown blotches on canes later in the season'],
+ alike:'Downy mildew, dust, spray residue',confirm:'Check with a hand lens; follow the UC powdery mildew risk index.',link:UC+'powdery-mildew/',signs:['powder'],part:['leaves','clusters','canes']},
+{id:'botrytis',name:'Botrytis bunch rot',kind:'Fungus',what:'Gray mold on fruit, worst with rain near harvest and tight clusters.',
+ look:['Gray, fuzzy mold on berries','Berries go soft and the skin slips','Spreads berry to berry through tight clusters'],
+ alike:'Sour rot (vinegar smell and fruit flies), sunburn',confirm:'Visual is usually enough; check the smell to rule out sour rot.',link:UC+'botrytis-bunch-rot/',signs:['graymold'],part:['clusters']},
+{id:'trunk',name:'Trunk diseases (Eutypa, Bot canker, esca)',kind:'Fungus',what:'Wood-rotting fungi that enter through pruning wounds.',
+ look:['Dead spurs and arms, missing positions on the cordon','Dark, wedge-shaped canker when you cut through the cordon or trunk','Eutypa: stunted, cupped, yellow shoots in spring','Esca: tiger-striped leaves and black-spotted berries'],
+ alike:"Pierce's disease, frost or winter injury",confirm:'Cut a cross-section to find the canker; a lab can culture the fungus.',link:UC+'eutypa-dieback/',signs:['dieback'],part:['canes','vine']},
+{id:'vine-mealybug',name:'Vine mealybug',kind:'Insect (invasive)',what:'Invasive mealybug that spreads leafroll and fouls fruit.',
+ look:['White, waxy, cottony insects under bark, on the trunk and in clusters','Heavy sticky honeydew and black sooty mold','Ants tending the colonies','Found on roots as well as above ground'],
+ alike:'Grape and obscure mealybugs, which look similar',confirm:'Bag a sample for the Ag Commissioner or UCCE to identify the species; pheromone traps help track it.',link:UC+'vine-mealybug/',signs:['mealy','insect'],part:['insect','canes','clusters']},
+{id:'bgss',name:'Blue-green sharpshooter',kind:'Insect',what:"Native leafhopper and the main Pierce's disease carrier on the North Coast.",
+ look:['About a quarter inch long, slender and bright blue-green','Feeds on new shoots in spring','Lives in riparian plants along creeks'],
+ alike:'Smaller, paler grape leafhoppers',confirm:'Yellow sticky cards along the riparian edge; bag one for an ID.',link:UC+'sharpshooters/',signs:['insect'],part:['insect']},
+{id:'gwss',name:'Glassy-winged sharpshooter',kind:'Regulated pest',reg:1,what:"Invasive sharpshooter that spreads Pierce's disease far faster than native species.",
+ look:['About half an inch, dark brown with yellowish spots on the head and back','Larger and darker than the blue-green sharpshooter','Watery droplets falling from feeding insects','Egg masses as greenish blisters under the leaf surface, later brown scars'],
+ alike:'Blue-green sharpshooter, other leafhoppers',confirm:'Report it to the Ag Commissioner right away. Keep the insect if you can, and do not move plant material.',link:UC+'sharpshooters/',signs:['insect','bigdark'],part:['insect']},
+{id:'slf',name:'Spotted lanternfly',kind:'Regulated pest',reg:1,what:'Invasive planthopper kept out of California by quarantine; a serious threat to grapes.',
+ look:['Adult about an inch long: tan forewings with black spots, bright red hindwings when open','Young nymphs black with white spots; older nymphs red with white spots','Egg masses like gray, mud-colored smears on bark, stone, vehicles and outdoor items','Heavy honeydew and sooty mold'],
+ alike:'Moths, other planthoppers',confirm:'Report right away to the Ag Commissioner or the CDFA pest hotline, 1-800-491-1899. Capture or photograph it.',link:'https://www.cdfa.ca.gov/pdcp/slf/',signs:['insect','eggs','redwing'],part:['insect']},
+{id:'leafhoppers',name:'Grape and Virginia creeper leafhoppers',kind:'Insect',what:'Small, common leafhoppers that stipple leaves.',
+ look:['Small, pale leafhoppers on the leaf underside, about an eighth of an inch','White stippling on the leaves','Cast skins under the leaves'],
+ alike:'Mite stippling, sharpshooters',confirm:'Count nymphs per leaf; UC IPM gives thresholds.',link:UC+'leafhoppers/',signs:['stipple','insect'],part:['insect','leaves']},
+{id:'tcah',name:'Three-cornered alfalfa hopper',kind:'Insect',what:'Wedge-shaped treehopper that carries red blotch virus.',
+ look:['Green, triangular, about a quarter inch','Girdles shoots and leaf stems, leaving a ring','Leaves above a girdle turn red early','Often in legume cover crops'],
+ alike:'Red blotch or leafroll color from other causes',confirm:'Look for the girdle ring; bag the insect for an ID.',link:UC+'virus-diseases/',signs:['girdle','insect','redleaf'],part:['insect','canes']}
+];
+const STYLE=Object.assign(Object.create(null),{'red-blotch':['RB','#D64541'],'leafroll':['LR','#8E2C48'],'fanleaf':['FL','#1F9E89'],'pierces':['PD','#7B3FA0'],'downy':['DM','#2F6DB5'],'powdery':['PM','#8FA9C4'],'botrytis':['BOT','#7A7A7A'],'trunk':['TD','#8B5A2B'],'vine-mealybug':['VMB','#E07B00'],'bgss':['BGSS','#2E9E4F'],'leafhoppers':['LH','#A3B13A'],'tcah':['TCAH','#C9A400'],'unknown':['?','#3B3631']});
+const colOf=id=>(STYLE[id]||STYLE.unknown)[1],abOf=id=>(STYLE[id]||STYLE.unknown)[0];
+const RANK=Object.assign(Object.create(null),{suspected:0,verified:1,confirmed:2});
+const STAT=Object.assign(Object.create(null),{suspected:'suspected',verified:'verified by lab or expert',confirmed:'confirmed by the Ag Commissioner'});
+const PHOTOS=Object.assign(Object.create(null),{"red-blotch": "https://ipm.ucanr.edu/agriculture/grape/plant-diseasespests-and-abiotic-disorders-during-vraison/", "leafroll": "https://ipm.ucanr.edu/agriculture/grape/plant-diseasespests-and-abiotic-disorders-during-vraison/", "pierces": "https://ipm.ucanr.edu/agriculture/grape/diseasesidentifying-pierces-disease/", "downy": "https://ipm.ucanr.edu/agriculture/grape/diseasesother-pests-during-rapid-shoot-growth/", "powdery": "https://ipm.ucanr.edu/agriculture/grape/diseasesother-pests-during-rapid-shoot-growth/", "botrytis": "https://ipm.ucanr.edu/agriculture/grape/invertebrates-and-diseasesdamage-to-fruit-at-harvest/", "vine-mealybug": "https://ipm.ucanr.edu/agriculture/grape/invertebratesidentifying-mealybugs/", "bgss": "https://ipm.ucanr.edu/agriculture/grape/invertebratesidentifying-sharpshooters/", "gwss": "https://ipm.ucanr.edu/agriculture/grape/invertebratesidentifying-sharpshooters/", "leafhoppers": "https://ipm.ucanr.edu/agriculture/grape/invertebratesidentifying-leafhoppers/"});
+const Q={part:[['leaves','Leaves'],['clusters','Clusters'],['canes','Canes or trunk'],['insect','An insect or eggs'],['vine','Whole vine or block']],
+ color:[['red','Red'],['white','White'],['unsure','Not sure']],
+ pattern:[['scattered','Scattered vines'],['patch','A patch spreading out'],['edge','Along a creek or edge'],['whole','Whole block'],['unsure','Not sure']],
+ season:[['spring','Spring'],['summer','Summer'],['harvest','Harvest and fall'],['dormant','Dormant']],
+ signs:[['redleaf','Red or purple leaves'],['yellowleaf','Yellow patches or mosaic'],['roll','Margins rolling down'],['scorch','Scorched leaf edges'],['matchstick','Bare leaf stems on canes'],['powder','White powder'],['oily','Oily yellow spots'],['graymold','Gray fuzzy mold'],['fan','Misshapen fan-like leaves'],['mealy','White cottony masses or honeydew'],['dieback','Dead spurs or arms'],['stipple','Fine white stippling'],['girdle','Girdled shoot or stem'],['insect','An insect'],['bigdark','Large, dark sharpshooter with yellow spots'],['redwing','Spotted wings, red underwings'],['eggs','Egg masses']]};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const byId=Object.assign(Object.create(null),Object.fromEntries(PESTS.map(p=>[p.id,p])));
+
+// questions
+document.querySelectorAll('.chips[data-name]').forEach(box=>{
+  const n=box.dataset.name,multi=box.dataset.multi;
+  box.innerHTML=Q[n].map(([v,l])=>`<input type="${multi?'checkbox':'radio'}" name="${n}" id="${n}-${v}" value="${v}"><label for="${n}-${v}">${l}</label>`).join('');
+});
+const m=new Date().getMonth();
+const ss=m<2||m>10?'dormant':m<5?'spring':m<8?'summer':'harvest';
+$('season-'+ss).checked=true;
+
+// photo
+let photoBlob=null,photoGPS=null;
+async function shrink(file){
+  if(!/^image\//.test(file.type||'image/'))throw new Error('not an image');
+  const url=URL.createObjectURL(file);
+  try{const img=new Image();img.src=url;await img.decode();
+    if(!img.naturalWidth||!img.naturalHeight)throw new Error('empty image');
+    const s=Math.min(1,1280/Math.max(img.naturalWidth,img.naturalHeight));
+    const c=document.createElement('canvas');c.width=Math.max(1,Math.round(img.naturalWidth*s));c.height=Math.max(1,Math.round(img.naturalHeight*s));
+    c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+    const b=await new Promise(r=>c.toBlob(r,'image/jpeg',.85));if(!b)throw new Error('encode failed');return b}
+  finally{URL.revokeObjectURL(url)}
+}
+function exifGPS(buf){
+  try{const v=new DataView(buf);if(v.getUint16(0)!==0xFFD8)return null;let o=2;
+    while(o<v.byteLength){const mk=v.getUint16(o);if(mk===0xFFE1){const s=o+4;if(v.getUint32(s)!==0x45786966)return null;const t=s+6,le=v.getUint16(t)===0x4949;
+      const u16=p=>v.getUint16(p,le),u32=p=>v.getUint32(p,le);
+      const ifd=t+u32(t+4);let gps=0;for(let i=0,n=u16(ifd);i<n;i++){const e=ifd+2+i*12;if(u16(e)===0x8825)gps=t+u32(e+8)}
+      if(!gps)return null;const g={};for(let i=0,n=u16(gps);i<n;i++){const e=gps+2+i*12,tag=u16(e);
+        if(tag===1||tag===3)g[tag]=String.fromCharCode(v.getUint8(e+8));
+        if(tag===2||tag===4){const a=t+u32(e+8),r=k=>u32(a+k*8)/u32(a+k*8+4);g[tag]=r(0)+r(1)/60+r(2)/3600}}
+      if(g[2]==null||g[4]==null)return null;const lat=g[2]*(g[1]==='S'?-1:1),lon=g[4]*(g[3]==='W'?-1:1);
+      return Number.isFinite(lat)&&Number.isFinite(lon)&&lat>36&&lat<41&&lon>-125&&lon<-120?{lat,lon}:null}
+      o+=2+v.getUint16(o+2)}}catch(e){}return null;
+}
+async function onPhoto(e){
+  const f=e.target.files[0];if(!f)return;
+  photoGPS=exifGPS(await f.slice(0,262144).arrayBuffer());
+  try{photoBlob=await shrink(f);$('preview').src=URL.createObjectURL(photoBlob);$('preview').style.display='block'}
+  catch(err){photoBlob=null;$('photoNote').textContent="That photo couldn't be read. Try a JPEG or PNG."}
+  $('photoNote').textContent=photoGPS?'Photo added. It carries a location, which can be used to place a report on the map.':'Photo added.';
+}
+$('photo').addEventListener('change',onPhoto);$('photo2').addEventListener('change',onPhoto);
+
+function answers(){const a={};for(const k of Object.keys(Q)){const els=[...document.querySelectorAll(`input[name=${k}]:checked`)];a[k]=Q[k].filter(([v])=>els.some(e=>e.value===v)).map(([,l])=>l)}return a}
+const SEAS=Object.assign(Object.create(null),{'red-blotch':['summer','harvest'],'leafroll':['summer','harvest'],'fanleaf':['spring','summer'],'pierces':['summer','harvest'],'downy':['spring','summer'],'powdery':['spring','summer','harvest'],'botrytis':['harvest'],'trunk':['spring','dormant'],'bgss':['spring','summer'],'leafhoppers':['spring','summer','harvest'],'tcah':['spring','summer']});
+const SIGNL=Object.fromEntries(Q.signs);
+function localMatch(){
+  const sig=[...document.querySelectorAll('input[name=signs]:checked')].map(e=>e.value);
+  const one=n=>document.querySelector(`input[name=${n}]:checked`)?.value;
+  const part=one('part'),pat=one('pattern'),sea=one('season'),col=one('color');
+  return PESTS.map(p=>{const hit=p.signs.filter(x=>sig.includes(x)&&!(x==='insect'&&p.reg));let s=hit.length*2;const why=hit.map(x=>SIGNL[x]);
+    if(p.reg&&hit.length)s+=2;
+    if(part&&p.part.includes(part))s+=1;
+    if(pat==='edge'&&(p.id==='pierces'||p.id==='bgss')){s+=2;why.push('along a creek or edge')}
+    if(pat==='patch'&&['leafroll','fanleaf','vine-mealybug'].includes(p.id)){s+=1;why.push('a spreading patch')}
+    if(sea&&SEAS[p.id]){if(SEAS[p.id].includes(sea))s+=1;else s-=1}
+    if(col==='red'&&sig.includes('redleaf')&&['red-blotch','leafroll'].includes(p.id))s+=1;
+    if(col==='white'&&sig.includes('yellowleaf')&&p.id==='red-blotch'){s+=1;why.push('yellow patches on a white variety')}
+    return{p,s,why}})
+   .filter(x=>x.s>1).sort((a,b)=>b.s-a.s).slice(0,4).map((x,i)=>({id:x.p.id,likelihood:i===0&&x.s>=4?'likely':'possible',why:x.why.length?'Matches: '+x.why.join(', ')+'.':'Fits the plant part and season you picked.',look_for:x.p.look.slice(0,3),confirm:x.p.confirm}));
+}
+let picked=null,lastCands=[];
+const REGRX=/glassy|lanternfly|gwss|\bslf\b/i;
+function normCands(out){
+  const arr=Array.isArray(out&&out.candidates)?out.candidates:[];
+  return arr.filter(c=>c&&typeof c==='object').map(c=>{let id=String(c.id??'').toLowerCase().trim();
+    if(!(id in byId)){const t=(id+' '+String(c.name??'')).toLowerCase();const m=PESTS.find(p=>t.includes(p.id)||t.includes(p.name.toLowerCase()))||(REGRX.test(t)?byId[/lantern|slf/i.test(t)?'slf':'gwss']:null);id=m?m.id:'other'}
+    return{id,name:String(c.name??'').slice(0,120),likelihood:String(c.likelihood??'possible').slice(0,20),why:String(c.why??'').slice(0,400),look_for:(Array.isArray(c.look_for)?c.look_for:[]).slice(0,4).map(x=>String(x).slice(0,200)),confirm:String(c.confirm??'').slice(0,300)}});
+}
+let regHit=null;
+const FORMNAME=Object.assign(Object.create(null),{'red-blotch':'Grapevine red blotch','leafroll':'Grapevine leafroll','fanleaf':'Grapevine fanleaf','pierces':"Pierce's disease",'downy':'Downy mildew','powdery':'Powdery mildew','botrytis':'Botrytis bunch rot','trunk':'Trunk disease (Eutypa, Bot canker, esca)','vine-mealybug':'Vine mealybug','bgss':'Blue-green sharpshooter','leafhoppers':'Grape or Virginia creeper leafhopper','tcah':'Three-cornered alfalfa hopper'});
+function formUrl(id){
+  const a=answers(),top=lastCands[0],d=new Date();
+  const lines=[a.part.length&&'Plant part: '+a.part.join(', '),a.color.length&&'Variety color: '+a.color.join(', '),a.pattern.length&&'Pattern: '+a.pattern.join(', '),a.season.length&&'Time of year: '+a.season.join(', '),a.signs.length&&'Signs: '+a.signs.join(', '),top&&'Top lookup match: '+(byId[top.id]?.name||'other')+' ('+top.likelihood+')'].filter(Boolean);
+  const q=new URLSearchParams({'g618-whatdoyouthinkyoufound':FORMNAME[id]||'Not sure','g618-dateyousawit':d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'),'g618-whatdidyousee':'From the pest lookup:\n'+lines.join('\n')});
+  return FORM+'?'+q.toString();
+}
+$('go').addEventListener('click',()=>{
+  const a=answers();
+  if(!a.signs.length){$('status').textContent='Pick at least one sign you see.';return}
+  $('results').innerHTML='';picked=null;$('status').textContent='';
+  const c=localMatch();
+  const out={summary:c.length?'Likely matches from what you picked, best fit first. Compare with the UC IPM photos before you decide.':'Nothing in the index matches those signs well. Try picking more signs, or bag a sample for UCCE or the Ag Commissioner.',candidates:c};
+  lastCands=normCands(out);
+  regHit=lastCands.find(c=>byId[c.id]?.reg)||null;
+  const insectish=a.signs.some(x=>/insect|egg|sharpshooter|wings/i.test(x))||a.part.some(x=>/insect/i.test(x));
+  render(out,insectish);
+});
+function render(out,insectish){
+  const reg=regHit&&byId[regHit.id]?regHit:null;
+  let h='';
+  if(reg)h+=`<div class="alert"><b>Possible regulated pest: ${esc(byId[reg.id].name)}.</b> Report it to the Sonoma County Agricultural Commissioner right away, or call the CDFA pest hotline at 1-800-491-1899 (<a href="${REPORT}">report online</a>). Keep the insect if you can and don't move plant material. Regulated pests are not added to the public map.</div>`;
+  if(!reg&&insectish)h+=`<p class="small">If it's a large, dark sharpshooter with yellow spots, or a spotted lanternfly, don't wait: report it to the Ag Commissioner or the CDFA hotline, 1-800-491-1899.</p>`;
+  h+=`<div class="summary">${esc(out.summary||'')}${out.photo_note?`<br><span class="small">${esc(out.photo_note)}</span>`:''}</div>`;
+  h+=lastCands.map((c,i)=>{const p=byId[c.id];const nm=p?p.name:(c.name||'Something else');const lk=String(c.likelihood||'possible');
+    return `<div class="cand" id="cand${i}"><h3>${esc(nm)} <span class="lk ${lk==='likely'?'likely':''}">${esc(lk)}</span></h3>
+    <p style="margin:6px 0">${esc(c.why)}</p><b>Check on the vine</b><ul>${(c.look_for||[]).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
+    <p style="margin:6px 0"><b>To confirm:</b> ${esc(c.confirm||p?.confirm||'')}</p>
+    <div class="row"><button class="btn primary" type="button" data-pick="${i}">This looks right</button>${p?`<a class="btn" href="${p.link}">UC IPM guidance</a>`:''}${PHOTOS[c.id]?`<a class="btn" href="${PHOTOS[c.id]}">Compare UC IPM photos</a>`:''}</div></div>`}).join('');
+  if(lastCands.length)h+=`<div class="row" style="margin-top:6px"><button class="btn" type="button" data-pick="unsure">Not sure: none of these</button></div>`;
+  h+='<div id="next"></div>';
+  $('results').innerHTML=h;
+}
+$('results').addEventListener('click',e=>{
+  const b=e.target.closest('[data-pick]');if(!b)return;
+  document.querySelectorAll('.cand').forEach(c=>c.classList.remove('picked'));
+  const k=b.dataset.pick;let p=null;
+  if(k!=='unsure'){$('cand'+k).classList.add('picked');p=byId[lastCands[k].id]||null}
+  picked=p?p.id:'unknown';
+  const rep=regHit?'':isOwner?`<button class="btn dark" type="button" id="toReport">Enter this find on the map</button>`:`<a class="btn dark" style="text-decoration:none" href="${esc(formUrl(picked))}">Report this find to the coalition</a><p class="small">Opens the coalition's form with your answers filled in. Add your photos there.</p>`;
+  let h=`<div class="next"><h3>Next steps${p?': '+esc(p.name):''}</h3><ol>`;
+  if(p&&p.reg)h+=`<li>Report it now to the Sonoma County Agricultural Commissioner or the CDFA pest hotline, 1-800-491-1899 (<a href="${REPORT}">report online</a>).</li><li>Keep the insect or egg mass in a sealed bag or jar if you can safely catch it.</li><li>Don't move vines, prunings or equipment out of the spot until you hear back.</li></ol>`;
+  else if(p)h+=`<li>${esc(p.confirm)}</li><li>Read the <a href="${p.link}">UC IPM guidance</a> for monitoring and treatment options.</li><li>Not sure? Bag a fresh sample and take it to the Ag Commissioner or the UCCE Sonoma office for a positive ID.</li><li>Send it to the coalition so neighbors can keep watch.</li></ol>${rep}`;
+  else h+=`<li>Bag a fresh sample (leaves, a cane piece or the insect) and take it to the Ag Commissioner or the UCCE Sonoma office for a positive ID.</li><li>Browse the <a href="#index">pest index</a> for look-alikes.</li><li>You can still send it to the coalition as an unknown find.</li></ol>${rep}`;
+  h+='</div>';$('next').innerHTML=h;
+  $('toReport')?.addEventListener('click',()=>{location.hash='map';$('rpest').value=picked in byId&&!byId[picked].reg?picked:'unknown';ownPhoto=photoBlob;ownGPS=photoGPS;ownFail=false;startPlacing();if(ownPhoto)$('rstatus').textContent+=' Using the photo from Identify.'});
+  $('next').scrollIntoView({behavior:'smooth',block:'start'});
+});
+
+// index
+const KINDS=['All','Virus','Bacterium','Fungus','Insect','Regulated pest'];let kind='All';
+$('kinds').innerHTML=KINDS.map(k=>`<input type="radio" name="kind" id="k-${k.replace(/\W/g,'')}" value="${k}" ${k==='All'?'checked':''}><label for="k-${k.replace(/\W/g,'')}">${k}</label>`).join('');
+$('kinds').addEventListener('change',e=>{kind=e.target.value;drawIndex()});
+$('search').addEventListener('input',drawIndex);
+function gal(id){const L=library.filter(x=>x.pest===id);if(!L.length)return '';
+  return `<b>Photos (${L.length})</b><div class="gal">${L.map(x=>`<figure><a href="photos/${esc(x.file)}"><img loading="lazy" src="photos/${esc(x.file)}" alt="${esc(byId[id].name)}"></a><figcaption>Verified report, ${esc(mon(x.date||''))}${isOwner?`<br><button class="link" style="margin:0" type="button" data-rmlib="${esc(x.id)}">Remove</button>`:''}</figcaption></figure>`).join('')}</div>`}
+function drawIndex(){
+  const q=$('search').value.trim().toLowerCase();
+  $('pests').innerHTML=PESTS.filter(p=>(kind==='All'||p.kind.startsWith(kind))&&(!q||(p.name+' '+p.what+' '+p.look.join(' ')+' '+p.alike).toLowerCase().includes(q))).map(p=>
+  `<article class="pest ${p.reg?'reg':''}"><div class="kind">${esc(p.kind)}</div><h3>${esc(p.name)}</h3><p>${esc(p.what)}</p><b>Look for</b><ul>${p.look.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
+   ${gal(p.id)}<p><b>Look-alikes:</b> ${esc(p.alike)}</p><p><b>${p.reg?'Report':'Confirm'}:</b> ${esc(p.confirm)}</p><p><a href="${p.link}">${p.link.includes('ucanr')?'UC IPM guidance':'CDFA information'}</a>${PHOTOS[p.id]?` · <a href="${PHOTOS[p.id]}">UC IPM photos</a>`:''}</p></article>`).join('')||'<p>No matches.</p>';
+}
+drawIndex();
+
+// map
+const COUNTIES=[{"n":"Mendocino","p":[[[-124.023,40.001],[-123.546,40.002],[-123.546,39.977],[-122.935,39.978],[-122.921,39.917],[-122.95,39.908],[-122.961,39.845],[-122.939,39.798],[-122.939,39.748],[-122.914,39.748],[-122.892,39.709],[-122.885,39.58],[-122.889,39.529],[-122.935,39.517],[-123.025,39.518],[-123.065,39.504],[-123.075,39.408],[-123.039,39.336],[-123.018,39.322],[-123.018,39.278],[-122.996,39.236],[-123.047,39.174],[-123.079,39.174],[-123.093,39.072],[-123.065,39.065],[-123.057,39.021],[-123.029,38.997],[-122.986,38.997],[-122.971,38.933],[-122.95,38.9],[-122.892,38.896],[-122.896,38.881],[-122.821,38.85],[-123.083,38.853],[-123.136,38.84],[-123.136,38.809],[-123.37,38.806],[-123.37,38.777],[-123.499,38.779],[-123.535,38.768],[-123.653,38.854],[-123.739,38.954],[-123.689,39.021],[-123.693,39.057],[-123.743,39.165],[-123.8,39.271],[-123.826,39.361],[-123.815,39.446],[-123.768,39.56],[-123.786,39.604],[-123.786,39.66],[-123.836,39.739],[-123.851,39.832],[-123.908,39.863],[-123.93,39.91],[-124.023,40.001]]]},{"n":"Sonoma","p":[[[-123.535,38.768],[-123.499,38.779],[-123.37,38.777],[-123.37,38.806],[-123.136,38.809],[-123.136,38.84],[-123.083,38.853],[-122.821,38.85],[-122.749,38.805],[-122.691,38.711],[-122.648,38.707],[-122.627,38.668],[-122.645,38.598],[-122.62,38.561],[-122.544,38.52],[-122.53,38.469],[-122.483,38.452],[-122.498,38.424],[-122.447,38.379],[-122.458,38.367],[-122.393,38.305],[-122.404,38.281],[-122.368,38.247],[-122.35,38.194],[-122.372,38.158],[-122.408,38.156],[-122.397,38.142],[-122.44,38.117],[-122.49,38.11],[-122.569,38.187],[-122.648,38.181],[-122.742,38.207],[-122.91,38.321],[-122.968,38.317],[-123.004,38.296],[-123.065,38.302],[-123.068,38.36],[-123.129,38.451],[-123.201,38.494],[-123.251,38.511],[-123.33,38.566],[-123.463,38.717],[-123.535,38.768]]]},{"n":"Marin","p":[[[-123.004,38.296],[-122.968,38.317],[-122.91,38.321],[-122.742,38.207],[-122.648,38.181],[-122.569,38.187],[-122.49,38.11],[-122.483,38.072],[-122.501,38.032],[-122.447,37.988],[-122.49,37.967],[-122.505,37.929],[-122.436,37.881],[-122.462,37.869],[-122.501,37.894],[-122.476,37.833],[-122.53,37.819],[-122.562,37.852],[-122.655,37.904],[-122.702,37.894],[-122.785,37.951],[-122.821,37.997],[-122.882,38.025],[-122.939,38.032],[-123.011,38.004],[-122.961,38.113],[-122.95,38.154],[-122.993,38.233],[-122.968,38.25],[-123.004,38.296]]]},{"n":"Napa","p":[[[-122.627,38.668],[-122.465,38.705],[-122.397,38.804],[-122.372,38.817],[-122.393,38.865],[-122.35,38.835],[-122.289,38.84],[-122.225,38.7],[-122.167,38.655],[-122.128,38.584],[-122.103,38.513],[-122.128,38.429],[-122.088,38.384],[-122.063,38.316],[-122.207,38.316],[-122.189,38.272],[-122.218,38.262],[-122.192,38.213],[-122.214,38.18],[-122.196,38.155],[-122.408,38.156],[-122.372,38.158],[-122.35,38.194],[-122.368,38.247],[-122.404,38.281],[-122.393,38.305],[-122.458,38.367],[-122.447,38.379],[-122.498,38.424],[-122.483,38.452],[-122.53,38.469],[-122.544,38.52],[-122.62,38.561],[-122.645,38.598],[-122.627,38.668]]]},{"n":"Lake","p":[[[-122.885,39.58],[-122.734,39.581],[-122.731,39.451],[-122.738,39.384],[-122.774,39.311],[-122.756,39.285],[-122.681,39.238],[-122.573,39.204],[-122.515,39.209],[-122.476,39.174],[-122.501,39.122],[-122.494,39.054],[-122.415,39.02],[-122.408,38.963],[-122.34,38.924],[-122.404,38.926],[-122.422,38.904],[-122.393,38.865],[-122.372,38.817],[-122.397,38.804],[-122.465,38.705],[-122.627,38.668],[-122.648,38.707],[-122.691,38.711],[-122.749,38.805],[-122.821,38.85],[-122.896,38.881],[-122.892,38.896],[-122.95,38.9],[-122.971,38.933],[-122.986,38.997],[-123.029,38.997],[-123.057,39.021],[-123.065,39.065],[-123.093,39.072],[-123.079,39.174],[-123.047,39.174],[-122.996,39.236],[-123.018,39.278],[-123.018,39.322],[-123.039,39.336],[-123.075,39.408],[-123.065,39.504],[-123.025,39.518],[-122.935,39.517],[-122.889,39.529],[-122.885,39.58]]]}];
+const TOWNS=[['Santa Rosa',38.44,-122.71],['Healdsburg',38.61,-122.87],['Windsor',38.55,-122.82],['Sebastopol',38.40,-122.82],['Sonoma',38.29,-122.46],['Petaluma',38.23,-122.64],['Geyserville',38.71,-122.90],['Cloverdale',38.81,-123.02],['Guerneville',38.50,-123.00],['Occidental',38.41,-122.95],['Kenwood',38.41,-122.55],['Napa',38.30,-122.29],['St. Helena',38.51,-122.47],['Calistoga',38.58,-122.58],['Ukiah',39.15,-123.21],['Hopland',38.97,-123.12],['Lakeport',39.04,-122.92]];
+const K=100,LAT0=38.5,CS=Math.cos(LAT0*Math.PI/180);
+const px=(lon,lat)=>[(lon+124)*CS*K,(40.1-lat)*K];
+const unpx=(x,y)=>[x/(CS*K)-124,40.1-y/K];
+const DLAT=1/69,DLON=DLAT/CS,GLAT=37.5,GLON=-124.5;
+const cellOf=(lat,lon)=>Math.floor((lat-GLAT)/DLAT)+'_'+Math.floor((lon-GLON)/DLON);
+const cellBox=id=>{const[r,c]=id.split('_').map(Number);const[x1,y1]=px(GLON+c*DLON,GLAT+(r+1)*DLAT),[x2,y2]=px(GLON+(c+1)*DLON,GLAT+r*DLAT);return{x:x1,y:y1,w:x2-x1,h:y2-y1}};
+const svg=$('svg');const NS='http://www.w3.org/2000/svg';
+let view={x:px(-123.2,0)[0],y:px(0,38.85)[1],w:px(-122.15,0)[0]-px(-123.2,0)[0],h:0};
+let finds={},placing=false,pending=null;
+function fit(){const r=svg.getBoundingClientRect();if(!r.width)return;const ar=r.height/r.width;const cx=view.x+view.w/2,cy=view.y+(view.h||view.w*ar)/2;view.h=view.w*ar;view.x=cx-view.w/2;view.y=cy-view.h/2;draw()}
+function draw(){
+  if(!view.h)return;
+  svg.setAttribute('viewBox',`${view.x} ${view.y} ${view.w} ${view.h}`);
+  const r=svg.getBoundingClientRect(),u=view.w/r.width;
+  let h=COUNTIES.map(c=>c.p.map(p=>`<path d="M${p.map(([lo,la])=>px(lo,la).map(n=>n.toFixed(2)).join(' ')).join('L')}Z" fill="var(--land)" stroke="var(--soft)" stroke-width="${1.2*u}"/>`).join('')).join('');
+  const cellPx=cellBox('0_0').w/u;
+  if(cellPx>9){const[l0,t0]=unpx(view.x,view.y),[l1,t1]=unpx(view.x+view.w,view.y+view.h);let d='';
+    for(let c=Math.floor((l0-GLON)/DLON);c<=Math.ceil((l1-GLON)/DLON);c++){const x=px(GLON+c*DLON,0)[0];d+=`M${x} ${view.y}V${view.y+view.h}`}
+    for(let r2=Math.floor((t1-GLAT)/DLAT);r2<=Math.ceil((t0-GLAT)/DLAT);r2++){const y=px(0,GLAT+r2*DLAT)[1];d+=`M${view.x} ${y}H${view.x+view.w}`}
+    h+=`<path d="${d}" stroke="var(--soft)" stroke-opacity=".35" stroke-width="${.8*u}" fill="none"/>`}
+  const f=$('filter').value;
+  for(const [id,list] of Object.entries(finds)){const L=list.filter(x=>!f||f==='all'||x.pest===f);if(!L.length)continue;const b=cellBox(id);
+    const by={},cnt={};for(const x of L){const k=STYLE[x.pest]?x.pest:'unknown';const r=RANK[x.status]??0;by[k]=Math.max(by[k]??0,r);if(r)cnt[k]=(cnt[k]||0)+1}
+    const ks=Object.keys(by).sort(),sw=b.w/ks.length,top=Math.max(...Object.values(by));
+    ks.forEach((k,i)=>{h+=`<rect x="${b.x+i*sw}" y="${b.y}" width="${sw}" height="${b.h}" fill="${colOf(k)}" fill-opacity="${by[k]?Math.min(.95,.6+.12*((cnt[k]||1)-1)):.32}"/>`});
+    h+=`<rect x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" fill="none" stroke="var(--ink)" stroke-width="${(top===2?4:2)*u}" ${top?'':`stroke-dasharray="${4*u} ${3*u}"`}/>`;
+    if(top===2)h+=`<rect x="${b.x+3*u}" y="${b.y+3*u}" width="${b.w-6*u}" height="${b.h-6*u}" fill="none" stroke="var(--bg)" stroke-width="${1.5*u}"/>`;
+    if(b.w/u>34)h+=`<text x="${b.x+b.w/2}" y="${b.y+b.h/2+4*u}" text-anchor="middle" font-size="${11*u}" font-weight="700" fill="var(--ink)" font-family="Source Sans 3,sans-serif" paint-order="stroke" stroke="var(--bg)" stroke-width="${3*u}">${ks.map(abOf).join(' ')}</text>`}
+  if(pending){const b=cellBox(pending);h+=`<rect x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" fill="var(--red)" fill-opacity=".35" stroke="var(--red)" stroke-width="${3*u}"/>`}
+  h+=TOWNS.map(([n,la,lo])=>{const[x,y]=px(lo,la);return `<circle cx="${x}" cy="${y}" r="${3*u}" fill="var(--ink)"/><text x="${x+6*u}" y="${y+4*u}" font-size="${12*u}" fill="var(--ink)" font-family="Source Sans 3,sans-serif" paint-order="stroke" stroke="var(--bg)" stroke-width="${3*u}">${n}</text>`}).join('');
+  svg.innerHTML=h;
+}
+function zoom(k,cx,cy){cx??=view.x+view.w/2;cy??=view.y+view.h/2;const nw=Math.min(300,Math.max(2,view.w*k));const s=nw/view.w;view.x=cx-(cx-view.x)*s;view.y=cy-(cy-view.y)*s;view.w=nw;view.h*=s;draw()}
+$('zin').onclick=()=>zoom(.6);$('zout').onclick=()=>zoom(1/.6);
+const pts=new Map();let moved=0,pinch=0;
+const toMap=(e)=>{const r=svg.getBoundingClientRect();return[view.x+(e.clientX-r.left)/r.width*view.w,view.y+(e.clientY-r.top)/r.height*view.h]};
+svg.addEventListener('pointerdown',e=>{svg.setPointerCapture(e.pointerId);pts.set(e.pointerId,{x:e.clientX,y:e.clientY});moved=0;if(pts.size===2){const[a,b]=[...pts.values()];pinch=Math.hypot(a.x-b.x,a.y-b.y)}});
+svg.addEventListener('pointermove',e=>{const p=pts.get(e.pointerId);if(!p)return;const r=svg.getBoundingClientRect();
+  if(pts.size===1){const dx=e.clientX-p.x,dy=e.clientY-p.y;moved+=Math.abs(dx)+Math.abs(dy);view.x-=dx/r.width*view.w;view.y-=dy/r.height*view.h;pts.set(e.pointerId,{x:e.clientX,y:e.clientY});draw()}
+  else if(pts.size===2){pts.set(e.pointerId,{x:e.clientX,y:e.clientY});const[a,b]=[...pts.values()];const d=Math.hypot(a.x-b.x,a.y-b.y);moved=99;if(pinch){const[cx,cy]=toMap({clientX:(a.x+b.x)/2,clientY:(a.y+b.y)/2});zoom(pinch/d,cx,cy)}pinch=d}});
+svg.addEventListener('pointerup',e=>{pts.delete(e.pointerId);if(pts.size<2)pinch=0;if(moved>6)return;
+  const[x,y]=toMap(e);const[lon,lat]=unpx(x,y);const id=cellOf(lat,lon);
+  if(placing){pending=id;$('rstatus').textContent='Spot picked. Tap again to change it, then save.';$('save').hidden=false;draw();return}
+  showCell(id)});
+svg.addEventListener('pointercancel',e=>pts.delete(e.pointerId));
+svg.addEventListener('wheel',e=>{e.preventDefault();const[cx,cy]=toMap(e);zoom(e.deltaY>0?1.15:1/1.15,cx,cy)},{passive:false});
+new ResizeObserver(fit).observe(svg);
+
+const nameOf=id=>id==='unknown'?'Unknown, not sure':byId[id]?.name||id;
+const opts=PESTS.filter(p=>!p.reg).map(p=>`<option value="${p.id}">${p.name}</option>`).join('');
+$('rpest').innerHTML=opts+'<option value="unknown">Unknown, not sure</option>';
+$('filter').innerHTML='<option value="all">All finds</option>'+opts+'<option value="unknown">Unknown</option>';
+$('filter').onchange=draw;
+$('pestKey').innerHTML=Object.keys(STYLE).map(k=>`<div class="key"><span class="sw" style="background:${colOf(k)}"></span>${abOf(k)} ${k==='unknown'?'Unknown':byId[k].name.replace(/ \(.*/,'').replace('Grapevine ','').replace(/^./,c=>c.toUpperCase())}</div>`).join('');
+function showCell(id){const L=(finds[id]||[]).filter(x=>$('filter').value==='all'||x.pest===$('filter').value);
+  $('cellInfo').innerHTML=L.length?`<b>This square mile:</b><ul style="padding-left:18px;margin:6px 0">${L.map(x=>`<li>${esc(nameOf(x.pest))}, ${STAT[x.status]}, ${esc(mon(x.date))}</li>`).join('')}</ul>`:'No finds in this square mile.'}
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')};
+$('rdate').value=today();
+const newId=()=>(crypto.randomUUID?crypto.randomUUID():Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2)).replace(/-/g,'').slice(0,16);
+const IDRX=/^[a-z0-9]{6,40}$/,CELLRX=/^\d{1,4}_\d{1,4}$/,FILERX=/^[a-z0-9]{6,40}\.jpg$/;
+const okFind=x=>x&&typeof x==='object'&&IDRX.test(x.id)&&CELLRX.test(String(x.cell))&&/^\d{4}-\d{2}$/.test(String(x.date))&&(x.pest in byId||x.pest==='unknown')&&!byId[x.pest]?.reg&&String(x.status) in RANK;
+const okLib=x=>x&&typeof x==='object'&&IDRX.test(x.id)&&FILERX.test(String(x.file))&&x.pest in byId&&!byId[x.pest].reg&&/^\d{4}-\d{2}$/.test(String(x.date));
+const clean=(arr,ok,keys)=>(Array.isArray(arr)?arr:[]).filter(ok).map(x=>Object.fromEntries(keys.map(k=>[k,String(x[k])])));
+const FK=['id','pest','cell','date','status'],LK=['id','pest','file','date'];
+let FINDS=clean(window.FINDS,okFind,FK),LIB=clean(window.LIBRARY,okLib,LK);
+const loadedFinds=JSON.stringify(FINDS),loadedLib=JSON.stringify(LIB);
+
+let ownPhoto=null,ownGPS=null,ownFail=false,delAsk=null;
+$('rphoto').addEventListener('change',async e=>{const f=e.target.files[0];ownPhoto=null;ownGPS=null;ownFail=false;if(!f)return;
+  ownGPS=exifGPS(await f.slice(0,262144).arrayBuffer());try{ownPhoto=await shrink(f)}catch(err){ownFail=true;$('rstatus').textContent="That photo couldn't be read. Choose another or clear it."}
+  if(ownGPS&&placing){pending=cellOf(ownGPS.lat,ownGPS.lon);$('save').hidden=false;$('rstatus').textContent="Placed from the photo's location. Tap the map to change it.";draw()}});
+function startPlacing(){
+  if(!ADMIN)return;
+  placing=true;pending=null;$('save').hidden=true;
+  if(ownGPS){pending=cellOf(ownGPS.lat,ownGPS.lon);$('save').hidden=false;$('rstatus').textContent="Placed from the photo's location. Tap the map to change it.";const b=cellBox(pending);view.w=Math.min(view.w,40);view.h=0;view.x=b.x-view.w/2;view.y=b.y-20;fit()}
+  else $('rstatus').textContent='Zoom in and tap the square mile. Only the square mile is saved, never the exact spot.';
+  $('hint').textContent='Tap the map to place the find.';draw();
+}
+$('place').onclick=startPlacing;
+const HINT='Drag to move, use + and − to zoom. Tap a shaded cell to see what was found.';
+
+function download(name,blob){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000)}
+const fileText=(v,arr)=>'// Written by admin.html on '+(d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'))(new Date())+'. Upload a new copy here to update the public site.\nwindow.'+v+'='+JSON.stringify(arr,null,1)+';\n';
+function saveDraft(){try{localStorage.setItem('pestDraft',JSON.stringify({finds:FINDS,lib:LIB,base:loadedFinds+loadedLib}))}catch(e){}}
+function changed(){saveDraft();rebuild()}
+
+$('save').onclick=()=>{
+  if(!pending||!ADMIN)return;
+  if(!CELLRX.test(pending)){$('rstatus').textContent='That spot is outside the map area. Tap inside Sonoma, Napa or a neighboring county.';return}
+  const d=$('rdate').value;if(!/^\d{4}-\d{2}$/.test(d)){$('rstatus').textContent='Pick the month it was seen.';return}
+  const pest=$('rpest').value;if(!(pest in byId||pest==='unknown')||byId[pest]?.reg){$('rstatus').textContent='Pick a pest from the list.';return}
+  const wantLib=$('rlib').checked;
+  if(wantLib&&(ownFail||!ownPhoto)){$('rstatus').textContent="There's no readable photo for the library. Choose one or untick the box.";return}
+  if(wantLib&&pest==='unknown'){$('rstatus').textContent='Only identified finds go in the reference library. Untick the library box or pick the pest.';return}
+  FINDS.push({id:newId(),pest,cell:pending,date:d,status:$('rstat').value});
+  let msg='Saved to your working copy.';
+  if(wantLib){const lid=newId();LIB.push({id:lid,pest,file:lid+'.jpg',date:d});download(lid+'.jpg',ownPhoto);msg+=' The library photo downloaded as '+lid+'.jpg, with its location data removed: upload it to the photos folder.'}
+  placing=false;pending=null;$('save').hidden=true;$('rlib').checked=false;$('rphoto').value='';ownPhoto=null;ownGPS=null;ownFail=false;
+  $('rstatus').textContent=msg+' Download finds.js when you are done.';$('hint').textContent=HINT;changed();
+};
+
+let myItems=[];
+function rebuild(){
+  const cut=new Date();cut.setFullYear(cut.getFullYear()-2);const cutS=cut.getFullYear()+'-'+String(cut.getMonth()+1).padStart(2,'0');
+  finds=Object.create(null);myItems=FINDS.slice().sort((a,b)=>b.date.localeCompare(a.date));liveIds=new Set(FINDS.map(x=>x.id));
+  for(const x of FINDS){if(x.status==='suspected'&&x.date<cutS)continue;(finds[x.cell]??=[]).push(x)}
+  library=LIB;
+  if(ADMIN){
+    $('mine').innerHTML=myItems.length?myItems.map(x=>{
+      const ask=delAsk===x.id?` <span style="color:var(--red)">Remove this find?</span><button class="link" type="button" data-del="${esc(x.id)}" data-sure="1">Yes, remove</button><button class="link" type="button" data-keep="1">Keep</button>`:`<button class="link" type="button" data-del="${esc(x.id)}">Remove</button>`;
+      return `<li>${esc(nameOf(x.pest))}, ${esc(mon(x.date))}: <select data-st="${esc(x.id)}" aria-label="Status" style="width:auto;min-height:36px;margin:2px 0;padding:2px 6px">${Object.keys(RANK).map(k=>`<option value="${k}" ${k===x.status?'selected':''}>${k}</option>`).join('')}</select>${ask}</li>`}).join(''):'<li>None yet.</li>';
+    const nf=JSON.stringify(FINDS)!==loadedFinds,nl=JSON.stringify(LIB)!==loadedLib;
+    $('dirty').innerHTML=nf||nl?`<b style="color:var(--red)">Unpublished changes:</b> ${[nf&&'finds',nl&&'library'].filter(Boolean).join(' and ')}. Download, then upload to the site.`:'No changes since these files were loaded.';
+  }
+  draw();drawIndex();
+}
+if(ADMIN){
+  $('mine').addEventListener('change',e=>{const s=e.target.closest('[data-st]');if(!s||!(s.value in RANK))return;const x=FINDS.find(f=>f.id===s.dataset.st);if(x){x.status=s.value;changed()}});
+  $('mine').addEventListener('click',e=>{
+    if(e.target.closest('[data-keep]')){delAsk=null;rebuild();return}
+    const b=e.target.closest('[data-del]');if(!b)return;const id=b.dataset.del;
+    if(!b.dataset.sure){delAsk=id;rebuild();return}
+    delAsk=null;FINDS=FINDS.filter(x=>x.id!==id);$('rstatus').textContent='Removed from your working copy.';changed()});
+  $('pests').addEventListener('click',e=>{const b=e.target.closest('[data-rmlib]');if(!b)return;
+    const l=LIB.find(x=>x.id===b.dataset.rmlib);if(!l)return;
+    if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Tap again to remove';return}
+    LIB=LIB.filter(x=>x.id!==l.id);changed();
+    $('rstatus').textContent='Photo removed from library.js. Also delete photos/'+l.file+' from the site.'});
+  $('dlFinds').onclick=()=>download('finds.js',new Blob([fileText('FINDS',FINDS)],{type:'text/javascript'}));
+  $('dlLib').onclick=()=>download('library.js',new Blob([fileText('LIBRARY',LIB)],{type:'text/javascript'}));
+  $('ownPanel').hidden=false;$('ownList').hidden=false;$('pubBox').hidden=false;$('pubPanel').hidden=true;
+  try{const d=JSON.parse(localStorage.getItem('pestDraft')||'null');
+    if(d&&d.base===loadedFinds+loadedLib&&(JSON.stringify(d.finds)!==loadedFinds||JSON.stringify(d.lib)!==loadedLib)){
+      const n=$('draftNote');n.hidden=false;n.innerHTML='You have unpublished changes from last time. <button class="link" style="margin:0" type="button" id="resume">Restore them</button> <button class="link" type="button" id="discard">Discard</button>';
+      $('resume').onclick=()=>{FINDS=clean(d.finds,okFind,FK);LIB=clean(d.lib,okLib,LK);n.hidden=true;rebuild()};
+      $('discard').onclick=()=>{try{localStorage.removeItem('pestDraft')}catch(e){}n.hidden=true}}}catch(e){}
+}
+rebuild();
+if(!FINDS.length&&!ADMIN)$('cellInfo').textContent='No finds have been posted yet.';
+
+// routing
+function route(){const h=(location.hash||'#identify').slice(1);const v=['identify','index','map'].includes(h)?h:'identify';
+  for(const s of ['identify','index','map']){$(s).hidden=s!==v;const t=$('tab-'+s);if(s===v)t.setAttribute('aria-current','page');else t.removeAttribute('aria-current')}
+  if(v==='map')requestAnimationFrame(fit)}
+addEventListener('hashchange',route);route();
+}
+</script>
+</body>
+</html>
