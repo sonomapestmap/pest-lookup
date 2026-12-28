@@ -43,7 +43,7 @@ If you close admin.html before publishing, it offers to restore your unsaved cha
 - Finds show by one-square-mile cell, color-coded by pest. The color gets darker as verified and confirmed finds add up.
 - Dashed outline means suspected, solid means verified by a lab or expert, and double means confirmed by the Ag Commissioner.
 - Suspected finds older than two years drop off the map. Verified and confirmed finds stay on it.
-- Regulated pests (GWSS, spotted lanternfly) are never mapped. The tool sends those to the Ag Commissioner and the CDFA hotline.
+- Regulated pests (glassy-winged sharpshooter, spotted lanternfly, European grapevine moth) are reported straight to the Ag Commissioner. One goes on the map only after the Commissioner confirms it, so neighbors know where eradication work is under way. admin.html accepts a regulated pest only with the status Confirmed, and never adds its photos to the library.
 
 ## Notes
 

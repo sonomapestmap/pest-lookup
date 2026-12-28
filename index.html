@@ -182,7 +182,7 @@ textarea{width:100%;min-height:70px;padding:10px;border-radius:10px;border:1.5px
   .rv .btn{min-height:44px;padding:6px 12px;font-size:15px}
   </style>
   <div class="mhead"><h2>Reported finds, by square mile</h2>
-  <p class="small" style="margin:6px 0 0">Finds show by one-square-mile cell, never an exact spot, to protect each vineyard's privacy. Suspected finds older than two years drop off the map; verified and confirmed finds stay.</p><div class="alert" style="margin-top:14px"><b>Pests of concern: report these to the Ag Commissioner right away.</b> Invasive pests can be wiped out while they're still rare, but only if they're reported early, before they become an infestation. California eradicated the European grapevine moth this way in 2016. These are never shown on this map; they go straight to the Commissioner.<ul style="margin:8px 0;padding-left:20px"><li><b>Glassy-winged sharpshooter</b>: large, dark brown leafhopper with yellow spots; spreads Pierce's disease fast</li><li><b>Spotted lanternfly</b>: spotted tan wings with red underwings; gray, mud-like egg masses</li><li><b>European grapevine moth</b>: small moth whose larvae web and feed in flowers and clusters; eradicated, so any find matters</li><li><b>Anything unusual you can't identify</b>: bag it and ask</li></ul>Sonoma County Agricultural Commissioner or the CDFA pest hotline, <a href="tel:18004911899">1-800-491-1899</a> (<a href="https://cdfa.ca.gov/plant/reportapest/">report online</a>).</div></div>
+  <p class="small" style="margin:6px 0 0">Finds show by one-square-mile cell, never an exact spot, to protect each vineyard's privacy. Suspected finds older than two years drop off the map; verified and confirmed finds stay.</p><div class="alert" style="margin-top:14px"><b>Pests of concern: report these to the Ag Commissioner right away.</b> Invasive pests can be wiped out while they're still rare, but only if they're reported early, before they become an infestation. California eradicated the European grapevine moth this way in 2016. Report suspected sightings straight to the Commissioner, not through this site. Once the Ag Commissioner confirms a find, it goes on this map so neighbors know where eradication work is under way.<ul style="margin:8px 0;padding-left:20px"><li><b>Glassy-winged sharpshooter</b>: large, dark brown leafhopper with yellow spots; spreads Pierce's disease fast</li><li><b>Spotted lanternfly</b>: spotted tan wings with red underwings; gray, mud-like egg masses</li><li><b>European grapevine moth</b>: small moth whose larvae web and feed in flowers and clusters; eradicated, so any find matters</li><li><b>Anything unusual you can't identify</b>: bag it and ask</li></ul>Sonoma County Agricultural Commissioner or the CDFA pest hotline, <a href="tel:18004911899">1-800-491-1899</a> (<a href="https://cdfa.ca.gov/plant/reportapest/">report online</a>).</div></div>
   <div class="mapgrid">
     <div class="mapbox" id="mapbox">
       <svg id="svg" role="img" aria-label="Map of Sonoma, Napa and neighboring counties with reported finds"></svg>
@@ -291,6 +291,9 @@ const PESTS=[
 {id:'slf',name:'Spotted lanternfly',kind:'Regulated pest',reg:1,what:'Invasive planthopper kept out of California by quarantine; a serious threat to grapes.',
  look:['Adult about an inch long: tan forewings with black spots, bright red hindwings when open','Young nymphs black with white spots; older nymphs red with white spots','Egg masses like gray, mud-colored smears on bark, stone, vehicles and outdoor items','Heavy honeydew and sooty mold'],
  alike:'Moths, other planthoppers',confirm:'Report right away to the Ag Commissioner or the CDFA pest hotline, 1-800-491-1899. Capture or photograph it.',link:'https://www.cdfa.ca.gov/pdcp/slf/',signs:['insect','eggs','redwing'],part:['insect']},
+{id:'egvm',name:'European grapevine moth',kind:'Regulated pest',reg:1,what:'Invasive moth eradicated from California in 2016 after early reports and a coordinated program. Any find matters.',
+ look:['Small moth, about 1/4 inch, with mottled tan, brown and gray forewings','Larvae web together flower clusters in spring and feed inside berries later','Webbing, frass and rotting berries inside clusters','Pupae in silken cocoons under bark or in clusters'],
+ alike:'Omnivorous leafroller, orange tortrix, light brown apple moth',confirm:'Report it to the Ag Commissioner right away; bag larvae or moths if you can, and do not move fruit or plant material.',link:'https://www.cdfa.ca.gov/plant/egvm/',signs:['webbed','insect'],part:['insect','clusters']},
 {id:'leafhoppers',name:'Grape and Virginia creeper leafhoppers',kind:'Insect',what:'Small, common leafhoppers that stipple leaves.',
  look:['Small, pale leafhoppers on the leaf underside, about an eighth of an inch','White stippling on the leaves','Cast skins under the leaves'],
  alike:'Mite stippling, sharpshooters',confirm:'Count nymphs per leaf; UC IPM gives thresholds.',link:UC+'leafhoppers/',signs:['stipple','insect'],part:['insect','leaves']},
@@ -298,7 +301,7 @@ const PESTS=[
  look:['Green, triangular, about a quarter inch','Girdles shoots and leaf stems, leaving a ring','Leaves above a girdle turn red early','Often in legume cover crops'],
  alike:'Red blotch or leafroll color from other causes',confirm:'Look for the girdle ring; bag the insect for an ID.',link:UC+'virus-diseases/',signs:['girdle','insect','redleaf'],part:['insect','canes']}
 ];
-const STYLE=Object.assign(Object.create(null),{'red-blotch':['RB','#D64541'],'leafroll':['LR','#8E2C48'],'fanleaf':['FL','#1F9E89'],'pierces':['PD','#7B3FA0'],'downy':['DM','#2F6DB5'],'powdery':['PM','#8FA9C4'],'botrytis':['BOT','#7A7A7A'],'trunk':['TD','#8B5A2B'],'vine-mealybug':['VMB','#E07B00'],'bgss':['BGSS','#2E9E4F'],'leafhoppers':['LH','#A3B13A'],'tcah':['TCAH','#C9A400'],'unknown':['?','#3B3631']});
+const STYLE=Object.assign(Object.create(null),{'red-blotch':['RB','#D64541'],'leafroll':['LR','#8E2C48'],'fanleaf':['FL','#1F9E89'],'pierces':['PD','#7B3FA0'],'downy':['DM','#2F6DB5'],'powdery':['PM','#8FA9C4'],'botrytis':['BOT','#7A7A7A'],'trunk':['TD','#8B5A2B'],'vine-mealybug':['VMB','#E07B00'],'bgss':['BGSS','#2E9E4F'],'leafhoppers':['LH','#A3B13A'],'tcah':['TCAH','#C9A400'],'gwss':['GWSS','#C0392B'],'slf':['SLF','#E84393'],'egvm':['EGVM','#4A2C6B'],'unknown':['?','#3B3631']});
 const colOf=id=>(STYLE[id]||STYLE.unknown)[1],abOf=id=>(STYLE[id]||STYLE.unknown)[0];
 const RANK=Object.assign(Object.create(null),{suspected:0,verified:1,confirmed:2});
 const STAT=Object.assign(Object.create(null),{suspected:'suspected',verified:'verified by lab or expert',confirmed:'confirmed by the Ag Commissioner'});
@@ -307,7 +310,7 @@ const Q={part:[['leaves','Leaves'],['clusters','Clusters'],['canes','Canes or tr
  color:[['red','Red'],['white','White'],['unsure','Not sure']],
  pattern:[['scattered','Scattered vines'],['patch','A patch spreading out'],['edge','Along a creek or edge'],['whole','Whole block'],['unsure','Not sure']],
  season:[['spring','Spring'],['summer','Summer'],['harvest','Harvest and fall'],['dormant','Dormant']],
- signs:[['redleaf','Red or purple leaves'],['yellowleaf','Yellow patches or mosaic'],['roll','Margins rolling down'],['scorch','Scorched leaf edges'],['matchstick','Bare leaf stems on canes'],['powder','White powder'],['oily','Oily yellow spots'],['graymold','Gray fuzzy mold'],['fan','Misshapen fan-like leaves'],['mealy','White cottony masses or honeydew'],['dieback','Dead spurs or arms'],['stipple','Fine white stippling'],['girdle','Girdled shoot or stem'],['insect','An insect'],['bigdark','Large, dark sharpshooter with yellow spots'],['redwing','Spotted wings, red underwings'],['eggs','Egg masses']]};
+ signs:[['redleaf','Red or purple leaves'],['yellowleaf','Yellow patches or mosaic'],['roll','Margins rolling down'],['scorch','Scorched leaf edges'],['matchstick','Bare leaf stems on canes'],['powder','White powder'],['oily','Oily yellow spots'],['graymold','Gray fuzzy mold'],['fan','Misshapen fan-like leaves'],['mealy','White cottony masses or honeydew'],['dieback','Dead spurs or arms'],['stipple','Fine white stippling'],['girdle','Girdled shoot or stem'],['insect','An insect'],['bigdark','Large, dark sharpshooter with yellow spots'],['redwing','Spotted wings, red underwings'],['webbed','Webbed flowers or clusters with small larvae'],['eggs','Egg masses']]};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const byId=Object.assign(Object.create(null),Object.fromEntries(PESTS.map(p=>[p.id,p])));
@@ -374,7 +377,7 @@ function localMatch(){
    .filter(x=>x.s>1).sort((a,b)=>b.s-a.s).slice(0,4).map((x,i)=>({id:x.p.id,likelihood:i===0&&x.s>=4?'likely':'possible',why:x.why.length?'Matches: '+x.why.join(', ')+'.':'Fits the plant part and season you picked.',look_for:x.p.look.slice(0,3),confirm:x.p.confirm}));
 }
 let picked=null,lastCands=[];
-const REGRX=/glassy|lanternfly|gwss|\bslf\b/i;
+const REGRX=/glassy|lanternfly|gwss|\bslf\b|grapevine moth|egvm/i;
 function normCands(out){
   const arr=Array.isArray(out&&out.candidates)?out.candidates:[];
   return arr.filter(c=>c&&typeof c==='object').map(c=>{let id=String(c.id??'').toLowerCase().trim();
@@ -403,7 +406,7 @@ $('go').addEventListener('click',()=>{
 function render(out,insectish){
   const reg=regHit&&byId[regHit.id]?regHit:null;
   let h='';
-  if(reg)h+=`<div class="alert"><b>Possible regulated pest: ${esc(byId[reg.id].name)}.</b> Report it to the Sonoma County Agricultural Commissioner right away, or call the CDFA pest hotline at 1-800-491-1899 (<a href="${REPORT}">report online</a>). Keep the insect if you can and don't move plant material. Regulated pests are not added to the public map.</div>`;
+  if(reg)h+=`<div class="alert"><b>Possible regulated pest: ${esc(byId[reg.id].name)}.</b> Report it to the Sonoma County Agricultural Commissioner right away, or call the CDFA pest hotline at 1-800-491-1899 (<a href="${REPORT}">report online</a>). Keep the insect if you can and don't move plant material. Suspected sightings are never mapped: a regulated pest goes on the map only after the Ag Commissioner confirms it.</div>`;
   if(!reg&&insectish)h+=`<p class="small">If it's a large, dark sharpshooter with yellow spots, or a spotted lanternfly, don't wait: report it to the Ag Commissioner or the CDFA hotline, 1-800-491-1899.</p>`;
   h+=`<div class="summary">${esc(out.summary||'')}${out.photo_note?`<br><span class="small">${esc(out.photo_note)}</span>`:''}</div>`;
   h+=lastCands.map((c,i)=>{const p=byId[c.id];const nm=p?p.name:(c.name||'Something else');const lk=String(c.likelihood||'possible');
@@ -499,17 +502,18 @@ new ResizeObserver(fit).observe(svg);
 
 const nameOf=id=>id==='unknown'?'Unknown, not sure':byId[id]?.name||id;
 const opts=PESTS.filter(p=>!p.reg).map(p=>`<option value="${p.id}">${p.name}</option>`).join('');
-$('rpest').innerHTML=opts+'<option value="unknown">Unknown, not sure</option>';
-$('filter').innerHTML='<option value="all">All finds</option>'+opts+'<option value="unknown">Unknown</option>';
+const regOpts=PESTS.filter(p=>p.reg).map(p=>`<option value="${p.id}">${p.name} (confirmed only)</option>`).join('');
+$('rpest').innerHTML=opts+'<option value="unknown">Unknown, not sure</option>'+(ADMIN?'<optgroup label="Regulated: Ag Commissioner confirmed">'+regOpts+'</optgroup>':'');
+$('filter').innerHTML='<option value="all">All finds</option>'+opts+'<option value="unknown">Unknown</option>'+regOpts.replace(/ \(confirmed only\)/g,' (confirmed)');
 $('filter').onchange=draw;
 $('pestKey').innerHTML=Object.keys(STYLE).map(k=>`<div class="key"><span class="sw" style="background:${colOf(k)}"></span>${abOf(k)} ${k==='unknown'?'Unknown':byId[k].name.replace(/ \(.*/,'').replace('Grapevine ','').replace(/^./,c=>c.toUpperCase())}</div>`).join('');
 function showCell(id){const L=(finds[id]||[]).filter(x=>$('filter').value==='all'||x.pest===$('filter').value);
-  $('cellInfo').innerHTML=L.length?`<b>This square mile:</b><ul style="padding-left:18px;margin:6px 0">${L.map(x=>`<li>${esc(nameOf(x.pest))}, ${STAT[x.status]}, ${esc(mon(x.date))}</li>`).join('')}</ul>`:'No finds in this square mile.'}
+  $('cellInfo').innerHTML=L.length?`<b>This square mile:</b><ul style="padding-left:18px;margin:6px 0">${L.map(x=>`<li>${byId[x.pest]?.reg?'<b style="color:var(--red)">Regulated pest:</b> ':''}${esc(nameOf(x.pest))}, ${STAT[x.status]}, ${esc(mon(x.date))}</li>`).join('')}</ul>`:'No finds in this square mile.'}
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')};
 $('rdate').value=today();
 const newId=()=>(crypto.randomUUID?crypto.randomUUID():Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2)).replace(/-/g,'').slice(0,16);
 const IDRX=/^[a-z0-9]{6,40}$/,CELLRX=/^\d{1,4}_\d{1,4}$/,FILERX=/^[a-z0-9]{6,40}\.jpg$/;
-const okFind=x=>x&&typeof x==='object'&&IDRX.test(x.id)&&CELLRX.test(String(x.cell))&&/^\d{4}-\d{2}$/.test(String(x.date))&&(x.pest in byId||x.pest==='unknown')&&!byId[x.pest]?.reg&&String(x.status) in RANK;
+const okFind=x=>x&&typeof x==='object'&&IDRX.test(x.id)&&CELLRX.test(String(x.cell))&&/^\d{4}-\d{2}$/.test(String(x.date))&&(x.pest in byId||x.pest==='unknown')&&String(x.status) in RANK&&(!byId[x.pest]?.reg||x.status==='confirmed');
 const okLib=x=>x&&typeof x==='object'&&IDRX.test(x.id)&&FILERX.test(String(x.file))&&x.pest in byId&&!byId[x.pest].reg&&/^\d{4}-\d{2}$/.test(String(x.date));
 const clean=(arr,ok,keys)=>(Array.isArray(arr)?arr:[]).filter(ok).map(x=>Object.fromEntries(keys.map(k=>[k,String(x[k])])));
 const FK=['id','pest','cell','date','status'],LK=['id','pest','file','date'];
@@ -539,7 +543,9 @@ $('save').onclick=()=>{
   if(!pending||!ADMIN)return;
   if(!CELLRX.test(pending)){$('rstatus').textContent='That spot is outside the map area. Tap inside Sonoma, Napa or a neighboring county.';return}
   const d=$('rdate').value;if(!/^\d{4}-\d{2}$/.test(d)){$('rstatus').textContent='Pick the month it was seen.';return}
-  const pest=$('rpest').value;if(!(pest in byId||pest==='unknown')||byId[pest]?.reg){$('rstatus').textContent='Pick a pest from the list.';return}
+  const pest=$('rpest').value;if(!(pest in byId||pest==='unknown')){$('rstatus').textContent='Pick a pest from the list.';return}
+  if(byId[pest]?.reg&&$('rstat').value!=='confirmed'){$('rstatus').textContent='Regulated pests go on the map only after the Ag Commissioner confirms them. Set the status to Confirmed, or report it to the Commissioner first.';return}
+  if(byId[pest]?.reg&&$('rlib').checked){$('rstatus').textContent='Regulated finds stay out of the photo library. Untick the library box.';return}
   const wantLib=$('rlib').checked;
   if(wantLib&&(ownFail||!ownPhoto)){$('rstatus').textContent="There's no readable photo for the library. Choose one or untick the box.";return}
   if(wantLib&&pest==='unknown'){$('rstatus').textContent='Only identified finds go in the reference library. Untick the library box or pick the pest.';return}
@@ -566,7 +572,9 @@ function rebuild(){
   draw();drawIndex();
 }
 if(ADMIN){
-  $('mine').addEventListener('change',e=>{const s=e.target.closest('[data-st]');if(!s||!(s.value in RANK))return;const x=FINDS.find(f=>f.id===s.dataset.st);if(x){x.status=s.value;changed()}});
+  $('mine').addEventListener('change',e=>{const s=e.target.closest('[data-st]');if(!s||!(s.value in RANK))return;const x=FINDS.find(f=>f.id===s.dataset.st);if(!x)return;
+    if(byId[x.pest]?.reg&&s.value!=='confirmed'){s.value='confirmed';$('rstatus').textContent='A regulated pest stays Confirmed. To take it off the map, remove it.';return}
+    x.status=s.value;changed()});
   $('mine').addEventListener('click',e=>{
     if(e.target.closest('[data-keep]')){delAsk=null;rebuild();return}
     const b=e.target.closest('[data-del]');if(!b)return;const id=b.dataset.del;
