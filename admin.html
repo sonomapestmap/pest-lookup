@@ -143,6 +143,11 @@ textarea{width:100%;min-height:70px;padding:10px;border-radius:10px;border:1.5px
   .gal{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;margin:8px 0;padding-bottom:4px}
   .gal figure{margin:0;flex:none;width:120px;scroll-snap-align:start}
   .gal img{width:120px;height:120px;object-fit:cover;border-radius:8px;display:block;background:var(--line)}
+  .cmp{margin:8px 0 12px;border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+  .cmp .gal figure{width:170px}.cmp .gal img{width:170px;height:170px}
+  .busy{background:var(--card);border-radius:12px;padding:14px 16px;margin:12px 0;font-size:17px;color:inherit}
+  .busy::before{content:"";display:inline-block;width:14px;height:14px;margin-right:10px;vertical-align:-2px;border:3px solid var(--line);border-top-color:currentColor;border-radius:50%;animation:spin 1s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
   .gal figcaption{font-size:13px;color:var(--soft);margin-top:2px}
   </style>
   <div class="ihead"><div><h2>Pests and diseases of concern</h2><p class="small" style="margin:6px 0 0">North Coast winegrapes. Red-topped cards are regulated pests: report those right away. Photo links go to UC IPM's grape identification pages.</p></div>
@@ -312,7 +317,8 @@ const RANK=Object.assign(Object.create(null),{suspected:0,verified:1,confirmed:2
 const STAT=Object.assign(Object.create(null),{suspected:'suspected',verified:'verified by lab or expert',confirmed:'confirmed by the Ag Commissioner'});
 // Sample requests shown with one problem. Recheck with the lab each season. Growers go through the coalition, so no lab contact details here.
 const NOTE={downy:card=>`<div class="ask"><b>UC Davis is studying downy mildew.</b> Akif Eskalen's lab wants samples from North Coast vineyards and nearby wild grapevines. <b>Please don't pick or ship anything yet.</b> ${card?'Tap <b>This looks right</b>, then send your find to the coalition.':'Run your find through <a href="#identify">Identify</a>, choose Downy mildew, and send it to the coalition.'} Jason Saling will connect you with the lab. Have ready:<ul><li>Photos of the symptoms</li><li>Vineyard location and the date</li><li>Variety, or wild grape</li><li>About how much of the block is affected</li><li>Recent fungicide sprays, if you have them</li></ul>Send it while the spots and white growth are fresh.</div>`};
-const PHOTOS=Object.assign(Object.create(null),{"red-blotch": "https://ipm.ucanr.edu/agriculture/grape/plant-diseasespests-and-abiotic-disorders-during-vraison/", "leafroll": "https://ipm.ucanr.edu/agriculture/grape/plant-diseasespests-and-abiotic-disorders-during-vraison/", "pierces": "https://ipm.ucanr.edu/agriculture/grape/diseasesidentifying-pierces-disease/", "downy": "https://ipm.ucanr.edu/agriculture/grape/diseasesother-pests-during-rapid-shoot-growth/", "powdery": "https://ipm.ucanr.edu/agriculture/grape/diseasesother-pests-during-rapid-shoot-growth/", "botrytis": "https://ipm.ucanr.edu/agriculture/grape/invertebrates-and-diseasesdamage-to-fruit-at-harvest/", "vine-mealybug": "https://ipm.ucanr.edu/agriculture/grape/invertebratesidentifying-mealybugs/", "bgss": "https://ipm.ucanr.edu/agriculture/grape/invertebratesidentifying-sharpshooters/", "gwss": "https://ipm.ucanr.edu/agriculture/grape/invertebratesidentifying-sharpshooters/", "leafhoppers": "https://ipm.ucanr.edu/agriculture/grape/invertebratesidentifying-leafhoppers/"});
+const PHOTOS=Object.assign(Object.create(null),{"leafroll": "https://ipm.ucanr.edu/agriculture/grape/plant-diseasespests-and-abiotic-disorders-during-vraison/", "pierces": "https://ipm.ucanr.edu/agriculture/grape/diseasesidentifying-pierces-disease/", "botrytis": "https://ipm.ucanr.edu/agriculture/grape/invertebrates-and-diseasesdamage-to-fruit-at-harvest/", "vine-mealybug": "https://ipm.ucanr.edu/agriculture/grape/invertebratesidentifying-mealybugs/", "bgss": "https://ipm.ucanr.edu/agriculture/grape/invertebratesidentifying-sharpshooters/", "gwss": "https://ipm.ucanr.edu/agriculture/grape/invertebratesidentifying-sharpshooters/", "leafhoppers": "https://ipm.ucanr.edu/agriculture/grape/invertebratesidentifying-leafhoppers/"});
+const showMe=(el,block='start')=>el.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block});
 const Q={part:[['leaves','Leaves'],['clusters','Clusters'],['canes','Canes or trunk'],['insect','An insect or eggs'],['vine','Whole vine or block']],
  color:[['red','Red'],['white','White'],['unsure','Not sure']],
  pattern:[['scattered','Scattered vines'],['patch','A patch spreading out'],['edge','Along a creek or edge'],['whole','Whole block'],['unsure','Not sure']],
@@ -407,14 +413,14 @@ function formUrl(id){
 }
 $('go').addEventListener('click',()=>{
   const a=answers();
-  if(!a.signs.length){$('status').textContent='Pick at least one sign you see.';return}
+  if(!a.signs.length){$('status').textContent='Pick at least one sign you see.';showMe($('status'),'center');return}
   $('results').innerHTML='';picked=null;$('status').textContent='';
   const c=localMatch();
-  const out={summary:c.length?'Likely matches from what you picked, best fit first. Compare with the UC IPM photos before you decide.':'Nothing in the index matches those signs well. Try picking more signs, or bag a sample for UCCE or the Ag Commissioner.',candidates:c};
+  const out={summary:c.length?'Likely matches from what you picked, best fit first. Compare with photos before you decide.':'Nothing in the index matches those signs well. Try picking more signs, or bag a sample for UCCE or the Ag Commissioner.',candidates:c};
   lastCands=normCands(out);
   regHit=lastCands.find(c=>byId[c.id]?.reg)||null;
   const insectish=a.signs.some(x=>/insect|egg|sharpshooter|wings/i.test(x))||a.part.some(x=>/insect/i.test(x));
-  render(out,insectish);
+  render(out,insectish);showMe($('results'));
 });
 function render(out,insectish){
   const reg=regHit&&byId[regHit.id]?regHit:null;
@@ -425,7 +431,7 @@ function render(out,insectish){
   h+=lastCands.map((c,i)=>{const p=byId[c.id];const nm=p?p.name:(c.name||'Something else');const lk=String(c.likelihood||'possible');
     return `<div class="cand" id="cand${i}"><h3>${esc(nm)} <span class="lk ${lk==='likely'?'likely':''}">${esc(lk)}</span></h3>
     <p style="margin:6px 0">${esc(c.why)}</p><b>Check on the vine</b><ul>${(c.look_for||[]).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
-    <p style="margin:6px 0"><b>To confirm:</b> ${esc(c.confirm||p?.confirm||'')}</p>${NOTE[c.id]?.(true)||''}
+    <p style="margin:6px 0"><b>To confirm:</b> ${esc(c.confirm||p?.confirm||'')}</p>${NOTE[c.id]?.(true)||''}${compare(c.id)}
     <div class="row"><button class="btn primary" type="button" data-pick="${i}">This looks right</button>${p?`<a class="btn" href="${p.link}">UC IPM guidance</a>`:''}${PHOTOS[c.id]?`<a class="btn" href="${PHOTOS[c.id]}">Compare UC IPM photos</a>`:''}</div></div>`}).join('');
   if(lastCands.length)h+=`<div class="row" style="margin-top:6px"><button class="btn" type="button" data-pick="unsure">Not sure: none of these</button></div>`;
   h+='<div id="next"></div>';
@@ -456,6 +462,7 @@ $('search').addEventListener('input',drawIndex);
 const SRC=Object.assign(Object.create(null),{'ucce-napa':{cap:'Lab-tested vine, Napa or North Coast',credit:'Lab-tested vine photos: <a href="https://doi.org/10.1094/PDIS-09-24-2048-RE">MacDonald et al. 2025</a>, UC Cooperative Extension Napa County, via <a href="https://huggingface.co/datasets/Project-AgML/vine_virus_photo_dataset">AgML</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, resized.'}});
 function gal(id){const L=library.filter(x=>x.pest===id);if(!L.length)return '';
   return `<b>Photos (${L.length})</b><div class="gal">${L.map(x=>`<figure><a href="photos/${esc(x.file)}"><img loading="lazy" src="photos/${esc(x.file)}" alt="${esc(byId[id].name)}"></a><figcaption>${SRC[x.src]?.cap||`Verified report, ${esc(mon(x.date||''))}`}${isOwner?`<br><button class="link" style="margin:0" type="button" data-rmlib="${esc(x.id)}">Remove</button>`:''}</figcaption></figure>`).join('')}</div>${[...new Set(L.map(x=>x.src).filter(k=>k in SRC))].map(k=>`<p class="small">${SRC[k].credit}</p>`).join('')}`}
+function compare(id){const g=gal(id);return g?`<details class="cmp"><summary>Compare photos: ${esc(byId[id].name)}</summary>${g}</details>`:''}
 function drawIndex(){
   const q=$('search').value.trim().toLowerCase();
   $('pests').innerHTML=PESTS.filter(p=>(kind==='All'||p.kind.startsWith(kind))&&(!q||(p.name+' '+p.what+' '+p.look.join(' ')+' '+p.alike).toLowerCase().includes(q))).map(p=>
