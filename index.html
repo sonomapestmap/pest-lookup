@@ -152,7 +152,7 @@ textarea{width:100%;min-height:70px;padding:10px;border-radius:10px;border:1.5px
   <div class="ihead"><div><h2>Pests and diseases of concern</h2><p class="small" style="margin:6px 0 0">North Coast winegrapes. Red-topped cards are regulated pests: report those right away. Photo links go to UC IPM's grape identification pages.</p></div>
     <input id="search" type="search" placeholder="Search, e.g. mealybug" aria-label="Search the pest index"></div>
   <div class="chips" id="kinds" style="margin-bottom:16px"></div>
-  <p class="small" id="libNote" style="margin:-6px 0 14px">Photos come from reports verified by a lab, an expert or the Ag Commissioner. Location data is removed and no grower or place is named.</p>
+  <p class="small" id="libNote" style="margin:-6px 0 14px">Each photo's label says whether the find is lab-tested, verified or only suspected. Location data is removed and no grower or place is named.</p>
   <div class="grid" id="pests"></div>
 </section>
 
@@ -262,7 +262,7 @@ const REPORT='https://cdfa.ca.gov/plant/reportapest/';
 const FORM='https://sonomacountypcd.org/report-a-find/';
 const PESTS=[
 {id:'red-blotch',name:'Grapevine red blotch',kind:'Virus',what:'Virus spread by the three-cornered alfalfa hopper and by infected nursery stock.',
- look:['Red varieties: red blotches on the leaf blade from late summer; main veins can turn red too','White varieties: irregular yellow patches','Leaves seldom roll down hard (unlike leafroll)','Fruit ripens unevenly: lower sugar, higher acid'],
+ look:['Red varieties: red blotches on the leaf blade from late summer; main veins can turn red too. Look at the vein itself, not the green beside it','White varieties: irregular yellow patches','Leaves seldom roll down hard (unlike leafroll)','Fruit ripens unevenly: lower sugar, higher acid'],
  alike:'Leafroll, potassium deficiency, trunk girdling, gopher damage',confirm:'Lab test (PCR) of leaf or petiole tissue from symptom vines.',link:UC+'virus-diseases/',signs:['redleaf','yellowleaf'],part:['leaves','vine']},
 {id:'leafroll',name:'Grapevine leafroll',kind:'Virus',what:'Virus spread mainly by mealybugs and infected planting stock.',
  look:['Red varieties: red to purple between the main veins while the veins stay green','Leaf margins roll downward','Starts on the lower, older leaves in late summer and moves up the shoot','Often in patches that spread where mealybugs are'],
