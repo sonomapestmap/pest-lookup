@@ -38,6 +38,7 @@ header p{margin:8px 0 16px;color:#D9CDB4;max-width:60ch}
 nav{display:flex;gap:4px;overflow-x:auto}
 nav a{flex:none;text-decoration:none;padding:12px 18px;font-weight:600;color:#D9CDB4;border-radius:8px 8px 0 0}
 nav a[aria-current=page]{background:var(--bg);color:var(--ink)}
+@media (max-width:480px){nav{gap:2px}nav a{padding:12px 9px}}
 </style>
 <header>
   <div class="wrap">
@@ -46,6 +47,7 @@ nav a[aria-current=page]{background:var(--bg);color:var(--ink)}
     <p>Answer a few field questions about what you're seeing and get likely matches, how to confirm them, and where to go next.</p>
     <nav aria-label="Sections">
       <a href="#identify" id="tab-identify">Identify</a>
+      <a href="https://vine-photo-id.jsaling-2009.workers.dev/" id="tab-photo">Photo ID</a>
       <a href="#index" id="tab-index">Pest index</a>
       <a href="#map" id="tab-map">Finds map</a>
       <a href="https://sonomacountypcd.org/" id="tab-home">Coalition home</a>
