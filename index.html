@@ -459,8 +459,11 @@ $('kinds').addEventListener('change',e=>{kind=e.target.value;drawIndex()});
 $('search').addEventListener('input',drawIndex);
 // credits for photos that come from outside collections (library.js "src")
 const SRC=Object.assign(Object.create(null),{'ucce-napa':{cap:'Lab-tested vine, Napa or North Coast',credit:'Lab-tested vine photos: <a href="https://doi.org/10.1094/PDIS-09-24-2048-RE">MacDonald et al. 2025</a>, UC Cooperative Extension Napa County, via <a href="https://huggingface.co/datasets/Project-AgML/vine_virus_photo_dataset">AgML</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, resized.'}});
-function gal(id){const L=library.filter(x=>x.pest===id);if(!L.length)return '';
-  return `<b>Photos (${L.length})</b><div class="gal">${L.map(x=>`<figure><a href="photos/${esc(x.file)}"><img loading="lazy" src="photos/${esc(x.file)}" alt="${esc(byId[id].name)}"></a><figcaption>${SRC[x.src]?.cap||`Verified report, ${esc(mon(x.date||''))}`}${isOwner?`<br><button class="link" style="margin:0" type="button" data-rmlib="${esc(x.id)}">Remove</button>`:''}</figcaption></figure>`).join('')}</div>${[...new Set(L.map(x=>x.src).filter(k=>k in SRC))].map(k=>`<p class="small">${SRC[k].credit}</p>`).join('')}`}
+// A shared photo carries the same id as its map find, so its label follows the find's status
+const libRank=x=>x.src in SRC?1:RANK[FINDS.find(f=>f.id===x.id)?.status]??-1;
+const libStatus=x=>({0:'<b>Suspected</b>, not confirmed',1:'Verified by lab or expert',2:'Confirmed by the Ag Commissioner'})[libRank(x)]||'Grower report, status not listed';
+function gal(id){const L=library.filter(x=>x.pest===id).sort((a,b)=>Math.min(1,libRank(b))-Math.min(1,libRank(a)));if(!L.length)return '';
+  return `<b>Photos (${L.length})</b><div class="gal">${L.map(x=>`<figure><a href="photos/${esc(x.file)}"><img loading="lazy" src="photos/${esc(x.file)}" alt="${esc(byId[id].name)}"></a><figcaption>${SRC[x.src]?.cap||`${libStatus(x)}, ${esc(mon(x.date||''))}`}${isOwner?`<br><button class="link" style="margin:0" type="button" data-rmlib="${esc(x.id)}">Remove</button>`:''}</figcaption></figure>`).join('')}</div>${[...new Set(L.map(x=>x.src).filter(k=>k in SRC))].map(k=>`<p class="small">${SRC[k].credit}</p>`).join('')}`}
 function compare(id){const g=gal(id);return g?`<details class="cmp"><summary>Compare photos: ${esc(byId[id].name)}</summary>${g}</details>`:''}
 function drawIndex(){
   const q=$('search').value.trim().toLowerCase();
@@ -570,9 +573,9 @@ $('save').onclick=()=>{
   const wantLib=$('rlib').checked;
   if(wantLib&&(ownFail||!ownPhoto)){$('rstatus').textContent="There's no readable photo for the library. Choose one or untick the box.";return}
   if(wantLib&&pest==='unknown'){$('rstatus').textContent='Only identified finds go in the reference library. Untick the library box or pick the pest.';return}
-  FINDS.push({id:newId(),pest,cell:pending,date:d,status:$('rstat').value});
+  const fid=newId();FINDS.push({id:fid,pest,cell:pending,date:d,status:$('rstat').value});
   let msg='Saved to your working copy.';
-  if(wantLib){const lid=newId();LIB.push({id:lid,pest,file:lid+'.jpg',date:d});download(lid+'.jpg',ownPhoto);msg+=' The library photo downloaded as '+lid+'.jpg, with its location data removed: upload it to the photos folder.'}
+  if(wantLib){const lid=fid;LIB.push({id:lid,pest,file:lid+'.jpg',date:d});download(lid+'.jpg',ownPhoto);msg+=' The library photo downloaded as '+lid+'.jpg, with its location data removed: upload it to the photos folder.'}
   placing=false;pending=null;$('save').hidden=true;$('rlib').checked=false;$('rphoto').value='';ownPhoto=null;ownGPS=null;ownFail=false;
   $('rstatus').textContent=msg+' Download finds.js when you are done.';$('hint').textContent=HINT;changed();
 };
