@@ -1,4 +1,4 @@
-# North Coast vineyard pest lookup (standalone)
+# North Coast Vineyard Pest Lookup (standalone)
 
 A self-contained website: no server, no database, no logins, no monthly cost.
 Anyone can use it in a phone or computer browser. No Claude account is needed.
