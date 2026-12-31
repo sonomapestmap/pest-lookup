@@ -1,4 +1,4 @@
-// Written by Vine photo ID approval on 2026-12-28. Upload a new copy here to update the public site.
+// Written by Vine photo ID approval on 2026-12-31. Upload a new copy here to update the public site.
 window.LIBRARY=[
  {
   "id": "e4370fb72e4a1b3b",
@@ -65,5 +65,11 @@ window.LIBRARY=[
   "pest": "leafroll",
   "file": "e8578148b038111e.jpg",
   "src": "ucce-napa"
+ },
+ {
+  "id": "f1fa1bddb4da439f",
+  "pest": "red-blotch",
+  "file": "f1fa1bddb4da439f.jpg",
+  "date": "2021-09"
  }
 ];
