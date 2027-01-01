@@ -1,4 +1,4 @@
-// Written by Vine photo ID approval on 2026-12-31. Upload a new copy here to update the public site.
+// Written by Vine photo ID approval on 2027-01-01. Upload a new copy here to update the public site.
 window.FINDS=[
  {
   "id": "e4370fb72e4a1b3b",
@@ -13,5 +13,12 @@ window.FINDS=[
   "cell": "64_89",
   "date": "2021-09",
   "status": "suspected"
+ },
+ {
+  "id": "5846a8de1116be6e",
+  "pest": "trunk",
+  "cell": "80_83",
+  "date": "2023-08",
+  "status": "verified"
  }
 ];
